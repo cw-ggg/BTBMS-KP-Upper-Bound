@@ -129,6 +129,8 @@ $K=\mathsf{KP}_\omega+\exists\omega_1$，其中 $\mathsf{KP}_\omega$ 含无穷�
 
 若有 $\Omega(i)<i$，在模型内取最小的这种下标 $i$。令 $j=\Omega(i)$，则 $\Omega(j)<\Omega(i)=j$，矛盾。故 $\Omega(\omega_1+1)\geq\omega_1+1>\omega_1$。取[末值本身](Proof/R5UpperEnumerationGraph.lean#L89) 就满足 $D_1$ 的要求。于是可把 $D_1$ 的良序证明[按同一呈示转给 $U$](Proof/R5UpperEnumeration.lean#L52)，并得[范数的单调性](Proof/R5UpperEnumeration.lean#L57)。
 
+**这里的 $\leq$ 能取等号。** 本文开头比较链中的 $\lvert D_1\rvert_{\mathrm{WO}}\leq\lvert U\rvert_{\mathrm{WO}}$ 是 Lean 主定理所需的方向。[补充证明](EQUIVALENCE.md) 从 $D_1$ 的任意见证出发，在模型内构造整张枚举图。它先证明 $\omega_1$ 以下的可容许序数按大小排列的序型为 $\omega_1$，再证明 $\omega_1$ 本身可容许。因此下标 $\omega_1+1$ 处应取严格高于 $\omega_1$ 的**最小**可容许序数，原见证可以更大。这个反向论证及由此得到的等号尚未在 Lean 中形式化。
+
 ## 6　为什么 $D_1$ 能证明同一个 $H$ 良序
 
 第 4 节的标准模型论证只处理外部的有限证明。这里要在 $D_1$ 的任意模型里处理内部可能非标准的证明头，且不能假定模型的序数在外部良基。
