@@ -38,7 +38,7 @@ $U\Rightarrow D_1$ 已有 [Lean 证明](Proof/R5UpperEnumeration.lean#L48)。若
 由构造归纳， $L_\xi$ 传递且其中的序数组成 $\xi$。后继步保留旧元素，旧层的序数全体可定义，且新序数只能是旧层的子集。旧层本身也由恒真式定义，故 $L_\xi\in L_{\xi+1}$。 $M$ 由[内部检验](Proof/R5AdmissibleModelKP.lean#L87)满足 $\mathsf{KP}_\omega$，序数对后继封闭，所以 $\alpha$ 是极限。由历史绝对性， $M$ 满足 $V=L$。在环境中用 $M$ 的满足表读取固定的可容许性公式，有界分离给出
 
 $$
-C=\{\beta<\alpha\mid M\models \operatorname{Adm}(\beta)\}.
+C=\lbrace \beta<\alpha\mid M\models \operatorname{Adm}(\beta)\rbrace.
 $$
 
 这里 $\operatorname{Adm}(\beta)$ 表示 $L_\beta$ 含 $\omega$ 为元素且通过检验。由上面的绝对性， $C$ 恰好收齐环境中 $\alpha$ 以下的可容许序数。
@@ -54,7 +54,7 @@ $$
 在环境中沿隶属关系递归作
 
 $$
-\pi(x)=\{\pi(y)\mid y\in x\cap X\}\quad(x\in X),\qquad Y=\pi[X].
+\pi(x)=\lbrace \pi(y)\mid y\in x\cap X\rbrace\quad(x\in X),\qquad Y=\pi[X].
 $$
 
 $X$ 由初等性满足外延公理。对 $x$ 作集合归纳，若 $\pi(x)=\pi(x')$，则两边的每个前驱都在另一边有同像前驱，归纳假设使它们相等，故 $x=x'$。所以 $\pi$ 把 $X$ 同构到传递集合 $Y$，固定所有自然数及 $\omega$。它逐项搬运有限赋值，按树高归纳保持满足表的读值。
@@ -65,7 +65,7 @@ $X$ 由初等性满足外延公理。对 $x$ 作集合归纳，若 $\pi(x)=\pi(x
 
 ## $\kappa$ 以下有多少项
 
-令 $A=C\cap\kappa$。在 $A$ 上沿隶属关系递归，令 $r(\beta)=\{r(\xi)\mid\xi\in A\cap\beta\}$。归纳得各值是序数，严格递增且 $r(\beta)\leq\beta$。值域是序数 $\lambda\leq\kappa$，倒转集合图便得 $A$ 的递增枚举。
+令 $A=C\cap\kappa$。在 $A$ 上沿隶属关系递归，令 $r(\beta)=\lbrace r(\xi)\mid\xi\in A\cap\beta\rbrace$。归纳得各值是序数，严格递增且 $r(\beta)\leq\beta$。值域是序数 $\lambda\leq\kappa$，倒转集合图便得 $A$ 的递增枚举。
 
 若 $\lambda<\kappa$，则 $A$ 可数。取 $P=A$，使 $A\subseteq X$。上述坍缩给出 $\theta\in A$，却又把 $A$ 保序嵌入 $A\cap\theta$。后者的序型是 $r(\theta)<\lambda$，矛盾，因为序数间的严格递增映射逐点不小于下标。故 $\lambda=\kappa$。
 
@@ -76,7 +76,7 @@ $L_\kappa$ 传递且含 $\omega$ 为元素。对同一较小层中的元素作�
 现取有界公式码 $f$、待分离或收集的集合 $b\in L_\kappa$ 和由 $L_\kappa$ 中元素组成的内部有限参数列 $\vec p$。分离时把固定的第二槽也计入参数。取 $\gamma<\kappa$ 使 $b$ 和各参数都属于 $L_\gamma$，只需对有限多个出现层号取最大值。用可数集
 
 $$
-P=L_\gamma\cup\{\kappa,L_\kappa\}\subseteq M
+P=L_\gamma\cup\lbrace \kappa,L_\kappa\rbrace\subseteq M
 $$
 
 再作一次初等包和坍缩。因 $L_\gamma$ 传递且整个包含于 $X$，集合归纳给出 $\pi$ 逐点固定 $L_\gamma$。由初等性和历史绝对性，
@@ -90,7 +90,7 @@ $$
 若收集前件成立，即
 
 $$
-L_\kappa\models\forall x\in b\,\exists y\ f(\vec p,x,y),
+L_\kappa\models\forall x\in b\quad\exists y\ f(\vec p,x,y),
 $$
 
 则在 $M$ 中也能用 $L_\kappa$ 的满足表读出这个前件，因为 $L_\kappa\in M$，且该表与环境中的表一致。具体地，对每个 $x\in b$，存在 $y\in L_\kappa$，将 $x,y$ 依次追加到 $\vec p$，查表可见 $f$ 为真。这是以 $L_\kappa,b,\vec p,f$ 为参数的固定一阶断言。
@@ -98,14 +98,14 @@ $$
 初等性使 $X$ 对配对和并集封闭，所以按长度归纳，参数列本身也在 $X$ 中并被 $\pi$ 固定。码 $f$ 由自然数和有限配对构成，同样在 $X$ 中并被固定。断言经坍缩在 $L_\theta$ 中成立，那里对 $L_\eta$ 的满足表又与环境一致，故
 
 $$
-L_\eta\models\forall x\in b\,\exists y\ f(\vec p,x,y).
+L_\eta\models\forall x\in b\quad\exists y\ f(\vec p,x,y).
 $$
 
 每个 $x\in b$ 因而在 $L_\eta$ 中有见证。由有界绝对性，同一见证在 $L_\kappa$ 中仍有效。又 $L_\eta\in L_{\eta+1}\subseteq L_\kappa$，所以取 $L_\eta$ 本身作收集集即可。至此 $\kappa$ 可容许。整个论证无需环境的选择公理或 $\kappa$ 的正则性。
 
 ## 完成枚举并比较良序句
 
-在 $C\cup\{\alpha\}$ 中取严格高于 $\kappa$ 的最小元 $\tau$，候选至少有 $\alpha$。向 $r^{-1}$ 添入 $(\kappa,\kappa)$ 和 $(\kappa+1,\tau)$ 两对，得到定义域为 $\kappa+2$ 的严格递增集合图。由 $C$ 的刻画，直到 $\tau$ 没有遗漏，故满足 $U$ 的[枚举句](Proof/R5UpperEnumerationSentence.lean#L43)。这也确定了任何合格枚举的末值，因为递增且无遗漏使每一项都由此前各项唯一确定。
+在 $C\cup\lbrace \alpha\rbrace$ 中取严格高于 $\kappa$ 的最小元 $\tau$，候选至少有 $\alpha$。向 $r^{-1}$ 添入 $(\kappa,\kappa)$ 和 $(\kappa+1,\tau)$ 两对，得到定义域为 $\kappa+2$ 的严格递增集合图。由 $C$ 的刻画，直到 $\tau$ 没有遗漏，故满足 $U$ 的[枚举句](Proof/R5UpperEnumerationSentence.lean#L43)。这也确定了任何合格枚举的末值，因为递增且无遗漏使每一项都由此前各项唯一确定。
 
 这就证明了 $D_1\Rightarrow U$。两个新增句只涉及隶属关系。保持共同的 `KNamed` 解释不变， $D_1$ 的[模型](Proof/R5AdmissibleModelSentence.lean#L140)和 $U$ 的[模型](Proof/R5UpperEnumerationSentence.lean#L124)因而相同。对任一递归良序呈示 $Q$，固定其域程序或全域标记以及比较程序。由一阶可靠性与完备性，有
 
