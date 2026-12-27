@@ -1,17 +1,17 @@
 # 为什么 $\Omega(\omega_1+1)$ 是 $\omega_1$ 上方第一个可容许序数
 
-本文补充[证明导读](PROOF.md)第 5 节。记 $\kappa=\omega_1$。在 $D_1$ 中，$\kappa$ 以下的可容许序数按大小排列恰有序型 $\kappa$，且 $\kappa$ 自身可容许。因此从 $0$ 编号时，$\Omega(\kappa)=\kappa$。枚举不许跳项，下一项 $\Omega(\kappa+1)$ 正是严格高于 $\kappa$ 的最小可容许序数。下面证明这两件事，并构造整张枚举图。
+本文补充[证明导读](PROOF.md)第 5 节。记 $\kappa=\omega_1$。在 $D_1$ 中， $\kappa$ 以下的可容许序数按大小排列恰有序型 $\kappa$，且 $\kappa$ 自身可容许。因此从 $0$ 编号时， $\Omega(\kappa)=\kappa$。枚举不许跳项，下一项 $\Omega(\kappa+1)$ 正是严格高于 $\kappa$ 的最小可容许序数。下面证明这两件事，并构造整张枚举图。
 
 ## 两个理论
 
-令 $K=\mathsf{KP}_\omega+\exists\omega_1$，其中有无穷公理、全公式集合归纳及 $\Delta_0$ 分离和收集。$\kappa$ 是环境中最小的非零且没有从 $\omega$ 到它的集合满射的序数。可数允许空集，非空时要求有这样的满射。可数序数的后继仍可数，故 $\kappa$ 是大于 $\omega$ 的极限序数。
+令 $K=\mathsf{KP}_\omega+\exists\omega_1$，其中有无穷公理、全公式集合归纳及 $\Delta_0$ 分离和收集。 $\kappa$ 是环境中最小的非零且没有从 $\omega$ 到它的集合满射的序数。可数允许空集，非空时要求有这样的满射。可数序数的后继仍可数，故 $\kappa$ 是大于 $\omega$ 的极限序数。
 
 称 $\beta$ [可容许](Proof/R5UpperEnumerationGraph.lean#L11)，指 $\omega\in L_\beta$ 且该层通过[内部公理检验](Proof/R5AdmissibleModelKP.lean#L29)。除传递、配对和并集封闭外，检验用集合满足表核对全部内部公式码的归纳，以及全部内部有界公式码的分离和收集。
 
-* [$D_1$](Proof/R5AdmissibleModelSentence.lean#L118) 在 $K$ 上要求[有某个可容许的 $\alpha>\kappa$](Proof/R5AdmissibleModelSentence.lean#L95)。
-* [$U=\mathsf{KP}+\Omega(\omega_1+1)$](Proof/R5UpperEnumerationSentence.lean#L100) 在 $K$ 上要求[存在严格递增的集合图](Proof/R5UpperEnumerationGraph.lean#L18)，[下标](Proof/R5UpperEnumerationGraph.lean#L38) 从 $0$ 到 $\kappa+1$，两端都取，[值域](Proof/R5UpperEnumerationGraph.lean#L50) 恰为不超过末值的所有可容许序数。
+* $D_1$ 在 $K$ 上[增加一条公理](Proof/R5AdmissibleModelSentence.lean#L118)，要求[有某个可容许的序数](Proof/R5AdmissibleModelSentence.lean#L95) $\alpha>\kappa$。
+* $U=\mathsf{KP}+\Omega(\omega_1+1)$ 在 $K$ 上[增加一条公理](Proof/R5UpperEnumerationSentence.lean#L100)，要求[存在严格递增的集合图](Proof/R5UpperEnumerationGraph.lean#L18)，[下标](Proof/R5UpperEnumerationGraph.lean#L38) 从 $0$ 到 $\kappa+1$，两端都取，[值域](Proof/R5UpperEnumerationGraph.lean#L50) 恰为不超过末值的所有可容许序数。
 
-**定理**　$D_1$ 与 $U$ 等价。保留共同的程序命名时，两者对每份呈示的良序句也有相同的可证性，故
+**定理** $D_1$ 与 $U$ 等价。保留共同的程序命名时，两者对每份呈示的良序句也有相同的可证性，故
 
 $$
 \lvert D_1\rvert_{\mathrm{WO}}=\lvert U\rvert_{\mathrm{WO}}.
@@ -35,19 +35,19 @@ $U\Rightarrow D_1$ 已有 [Lean 证明](Proof/R5UpperEnumeration.lean#L48)。若
 
 在含 $\omega$ 的传递 $\mathsf{KP}_\omega$ 集合中，对属于它的 $a$，上述计算与环境相同。逐次追加表明每条内部有限的本层元素列都在层内。语法树及其所需证书同理。按树高归纳，满足表逐项一致，再按序数归纳得到同样的构造层。于是对层内序数的可容许性判定双向绝对，连模式检验的赋值范围也相同。此外，任意两个传递集合对共有参数的合法有界码读值相同，因为量词只遍历旧槽所指集合的元素。这些归纳覆盖环境中可能非标准的码。
 
-由构造归纳，$L_\xi$ 传递且其中的序数组成 $\xi$。后继步保留旧元素，旧层的序数全体可定义，且新序数只能是旧层的子集。旧层本身也由恒真式定义，故 $L_\xi\in L_{\xi+1}$。$M$ 由[内部检验](Proof/R5AdmissibleModelKP.lean#L87)满足 $\mathsf{KP}_\omega$，序数对后继封闭，所以 $\alpha$ 是极限。由历史绝对性，$M$ 满足 $V=L$。在环境中用 $M$ 的满足表读取固定的可容许性公式，有界分离给出
+由构造归纳， $L_\xi$ 传递且其中的序数组成 $\xi$。后继步保留旧元素，旧层的序数全体可定义，且新序数只能是旧层的子集。旧层本身也由恒真式定义，故 $L_\xi\in L_{\xi+1}$。 $M$ 由[内部检验](Proof/R5AdmissibleModelKP.lean#L87)满足 $\mathsf{KP}_\omega$，序数对后继封闭，所以 $\alpha$ 是极限。由历史绝对性， $M$ 满足 $V=L$。在环境中用 $M$ 的满足表读取固定的可容许性公式，有界分离给出
 
 $$
 C=\{\beta<\alpha\mid M\models \operatorname{Adm}(\beta)\}.
 $$
 
-这里 $\operatorname{Adm}(\beta)$ 表示 $L_\beta$ 含 $\omega$ 为元素且通过检验。由上面的绝对性，$C$ 恰好收齐环境中 $\alpha$ 以下的可容许序数。
+这里 $\operatorname{Adm}(\beta)$ 表示 $L_\beta$ 含 $\omega$ 为元素且通过检验。由上面的绝对性， $C$ 恰好收齐环境中 $\alpha$ 以下的可容许序数。
 
 ## 可数初等包与坍缩
 
-先给 $M$ 一份环境中的良序。对 $\gamma\leq\alpha$，$L_\gamma$ 的元素可由有限定义树表示。每个节点写下 $\delta<\gamma$ 和在 $L_\delta$ 上作定义的公式，子树表示所用参数，各子树的层号严格更小。沿 $\gamma$ 归纳即知表示完备，后继步对有限多个参数逐个接上表示，所需的有限选择由长度归纳给出，极限步取并。树及其求值图都是集合，树形与公式用自然数编码，层号列属于 $\gamma^{<\omega}$，利用构造历史和各层满足表自下而上求值。
+先给 $M$ 一份环境中的良序。对 $\gamma\leq\alpha$， $L_\gamma$ 的元素可由有限定义树表示。每个节点写下 $\delta<\gamma$ 和在 $L_\delta$ 上作定义的公式，子树表示所用参数，各子树的层号严格更小。沿 $\gamma$ 归纳即知表示完备，后继步对有限多个参数逐个接上表示，所需的有限选择由长度归纳给出，极限步取并。树及其求值图都是集合，树形与公式用自然数编码，层号列属于 $\gamma^{<\omega}$，利用构造历史和各层满足表自下而上求值。
 
-先排树形和公式的合并数码，再按字典序排定长的层号列。任一非空子集先取最小数码，再逐坐标取仍可延伸的最小层号，就有最小树。按各元素的最小表示排列即得所求良序。还可看出，若 $0<\gamma<\kappa$，只用一个从 $\omega$ 到 $\gamma$ 的满射，把层号换成自然数便能枚举全部表示。无效码令其取值为空集，故 $L_\gamma$ 可数。$L_0$ 为空集。
+先排树形和公式的合并数码，再按字典序排定长的层号列。任一非空子集先取最小数码，再逐坐标取仍可延伸的最小层号，就有最小树。按各元素的最小表示排列即得所求良序。还可看出，若 $0<\gamma<\kappa$，只用一个从 $\omega$ 到 $\gamma$ 的满射，把层号换成自然数便能枚举全部表示。无效码令其取值为空集，故 $L_\gamma$ 可数。 $L_0$ 为空集。
 
 给定可数的 $P\subseteq M$，把 $\omega$ 及其所有元素也列入生成元。对每个内部存在公式和每条相容参数列，按 $M$ 的满足表选良序最小见证，无见证取空集。这些 Skolem 函数的合并图由有界分离取得。以生成元的枚举号作常元，用全部这些函数组成内部有限项，令 $X$ 为各项在 $M$ 中的值所成的集合。项有自然数编码，计算记录属于 $M^{<\omega}$。在 $\omega\times M$ 上用这些记录作有界分离即得求值图，无效码仍取空集，故 $X$ 可数。给定取值于 $X$ 的有限参数列和相应的函数符号，逐项取最小表示码便能拼成新的函数项。故 $X$ 对这些函数封闭。对公式树归纳，存在步用此封闭性，便知 $X$ 与 $M$ 对取自 $X$ 的赋值读值相同。
 
@@ -61,7 +61,7 @@ $X$ 由初等性满足外延公理。对 $x$ 作集合归纳，若 $\pi(x)=\pi(x
 
 于是 $Y$ 也通过内部检验。具体说，对任一内部公式码，把它填入归纳模式，若有界还可填入分离、收集模式。追加变量、改换槽位和组成模式实例都是有限树运算，按子式归纳可知所得实例的读值正是相应的[模式条件](Proof/R5AdmissibleModelKP.lean#L19)。每条 $Y$ 中的有限赋值都可用 $\pi^{-1}$ 逐项拉回。因此 $M$ 通过的每个实例在 $Y$ 中也成立。配对和并集封闭由对应的一阶公理转移，传递性由坍缩直接得到。
 
-令 $\theta=Y\cap\mathrm{Ord}$。$Y$ 满足 $V=L$，且其序数对后继封闭。由历史绝对性，对每个 $\xi<\theta$ 都有 $L_\xi\in Y$，而 $Y$ 的每个元素都在某个这样的层中。故 $Y=L_\theta$，$\theta$ 可容许。枚举 $X$ 后取像，把非序数值改为 $0$，便枚举了 $\theta$。故 $\theta<\kappa$，否则把不小于 $\kappa$ 的值也改为 $0$ 就能枚举 $\kappa$。又若 $\beta\in X\cap C$，则 $M\models\operatorname{Adm}(\beta)$，从而 $Y\models\operatorname{Adm}(\pi(\beta))$。再用绝对性，$\pi(\beta)$ 是环境中小于 $\theta$ 的可容许序数。
+令 $\theta=Y\cap\mathrm{Ord}$。 $Y$ 满足 $V=L$，且其序数对后继封闭。由历史绝对性，对每个 $\xi<\theta$ 都有 $L_\xi\in Y$，而 $Y$ 的每个元素都在某个这样的层中。故 $Y=L_\theta$， $\theta$ 可容许。枚举 $X$ 后取像，把非序数值改为 $0$，便枚举了 $\theta$。故 $\theta<\kappa$，否则把不小于 $\kappa$ 的值也改为 $0$ 就能枚举 $\kappa$。又若 $\beta\in X\cap C$，则 $M\models\operatorname{Adm}(\beta)$，从而 $Y\models\operatorname{Adm}(\pi(\beta))$。再用绝对性， $\pi(\beta)$ 是环境中小于 $\theta$ 的可容许序数。
 
 ## $\kappa$ 以下有多少项
 
@@ -105,15 +105,15 @@ $$
 
 ## 完成枚举并比较良序句
 
-在 $C\cup\{\alpha\}$ 中取严格高于 $\kappa$ 的最小元 $\tau$，候选至少有 $\alpha$。向 $r^{-1}$ 添入 $(\kappa,\kappa)$ 和 $(\kappa+1,\tau)$ 两对，得到定义域为 $\kappa+2$ 的严格递增集合图。由 $C$ 的刻画，直到 $\tau$ 没有遗漏，故满足 [$U$ 的枚举句](Proof/R5UpperEnumerationSentence.lean#L43)。这也确定了任何合格枚举的末值，因为递增且无遗漏使每一项都由此前各项唯一确定。
+在 $C\cup\{\alpha\}$ 中取严格高于 $\kappa$ 的最小元 $\tau$，候选至少有 $\alpha$。向 $r^{-1}$ 添入 $(\kappa,\kappa)$ 和 $(\kappa+1,\tau)$ 两对，得到定义域为 $\kappa+2$ 的严格递增集合图。由 $C$ 的刻画，直到 $\tau$ 没有遗漏，故满足 $U$ 的[枚举句](Proof/R5UpperEnumerationSentence.lean#L43)。这也确定了任何合格枚举的末值，因为递增且无遗漏使每一项都由此前各项唯一确定。
 
-这就证明了 $D_1\Rightarrow U$。两个新增句只涉及隶属关系。保持共同的 `KNamed` 解释不变，[$D_1$ 的模型](Proof/R5AdmissibleModelSentence.lean#L140)和 [$U$ 的模型](Proof/R5UpperEnumerationSentence.lean#L124)因而相同。对任一递归良序呈示 $Q$，固定其域程序或全域标记以及比较程序。由一阶可靠性与完备性，有
+这就证明了 $D_1\Rightarrow U$。两个新增句只涉及隶属关系。保持共同的 `KNamed` 解释不变， $D_1$ 的[模型](Proof/R5AdmissibleModelSentence.lean#L140)和 $U$ 的[模型](Proof/R5UpperEnumerationSentence.lean#L124)因而相同。对任一递归良序呈示 $Q$，固定其域程序或全域标记以及比较程序。由一阶可靠性与完备性，有
 
 $$
 D_1\vdash\mathrm{WO}(Q)\quad\Longleftrightarrow\quad U\vdash\mathrm{WO}(Q).
 $$
 
-Lean 已给出[从 $D_1$ 向 $U$ 转移证明](Proof/R5UpperEnumeration.lean#L52)的方向。两边对完全相同的呈示取实际序型的上确界，故良序范数相等。记 $B$ 为普通 BTBMS 全部标准有限式的序型，结合[已证的严格上界](Proof/R5TRExtraComplete.lean#L41)得到
+Lean 已给出从 $D_1$ 向 $U$ [转移证明的方向](Proof/R5UpperEnumeration.lean#L52)。两边对完全相同的呈示取实际序型的上确界，故良序范数相等。记 $B$ 为普通 BTBMS 全部标准有限式的序型，结合[已证的严格上界](Proof/R5TRExtraComplete.lean#L41)得到
 
 $$
 B<\lvert D_1\rvert_{\mathrm{WO}}=\lvert U\rvert_{\mathrm{WO}}.
