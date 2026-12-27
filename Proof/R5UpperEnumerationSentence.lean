@@ -1,6 +1,6 @@
 import R5UpperEnumerationGraph
 
-/-! W(Ω+1) 存在的一阶式。外层 0,3,4,5,6,7 存 Ω,ω,s,d,f,t。
+/-! Ω(ω₁+1) 存在的一阶式。外层 0,3,4,5,6,7 分别存 ω₁、ω、末下标 s、定义域 d、枚举图 f 和末值 t。
     核验可容许性时 0 改存待验序数，1,2 存层历史与末层，4 供 checked 读取。 -/
 set_option autoImplicit false
 namespace R5UpperEnumeration

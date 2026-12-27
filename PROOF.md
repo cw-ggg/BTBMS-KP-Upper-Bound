@@ -118,16 +118,16 @@ $$
 
 ## 5　右端的两个集合论理论
 
-$K=\mathsf{KP}_\omega+\exists\omega_1$，其中 $\mathsf{KP}_\omega$ 含无穷、全公式集合归纳以及 $\Delta_0$ 分离与收集。$\Omega$ 是环境模型中的第一不可数序数，即最小的非零且没有从 $\omega$ 到它的集合满射的序数。`KPLevels.Theory` 给出 `Schema.K`，`KPLevels.KNamed` 的 `Schema.KNamed` 还为可构造宇宙中的相应对象引入定义性标记。
+$K=\mathsf{KP}_\omega+\exists\omega_1$，其中 $\mathsf{KP}_\omega$ 含无穷、全公式集合归纳以及 $\Delta_0$ 分离与收集。$\omega_1$ 是环境模型中的第一不可数序数，即最小的非零且没有从 $\omega$ 到它的集合满射的序数。`KPLevels.Theory` 给出 `Schema.K`，`KPLevels.KNamed` 的 `Schema.KNamed` 还为可构造宇宙中的相应对象引入定义性标记。
 
 称序数 $\alpha$ 可容许，是指模型中的构造层 $L_\alpha$ 包含 $\omega$ 作为元素，并通过[$\mathsf{KP}_\omega$ 的内部检验](Proof/R5AdmissibleModelKP.lean#L29)。这里要核对固定封闭条件，还要用赋值表和满足表核对全部内部公式码的归纳，以及有界公式码的分离、收集。这一定义连最早的枚举项也要求有无穷。
 
-* [$D_1$](Proof/R5AdmissibleModelSentence.lean#L119) 在 `KNamed` 上加[存在一个严格高于 $\Omega$ 的可容许层](Proof/R5AdmissibleModelSentence.lean#L95)。
-* [$U$](Proof/R5UpperEnumerationSentence.lean#L101) 在 `KNamed` 上加一条一阶句 [`Sentence.existsGraph`](Proof/R5UpperEnumerationSentence.lean#L24)。这就是此处 $\mathsf{KP}+W(\omega_1+1)$ 的约定。
+* [$D_1$](Proof/R5AdmissibleModelSentence.lean#L119) 在 `KNamed` 上加[存在一个严格高于 $\omega_1$ 的可容许层](Proof/R5AdmissibleModelSentence.lean#L95)。
+* [$U$](Proof/R5UpperEnumerationSentence.lean#L101) 在 `KNamed` 上加一条一阶句 [`Sentence.existsGraph`](Proof/R5UpperEnumerationSentence.lean#L24)。这就是此处 $\mathsf{KP}+\Omega(\omega_1+1)$ 的约定。
 
-[枚举句的语义](Proof/R5UpperEnumerationSentence.lean#L43) 要求有一张严格递增的集合图 $W$。它的[下标](Proof/R5UpperEnumerationGraph.lean#L38) 从 $0$ 到 $\Omega+1$，两端都取，故定义域是 $\Omega+2$。其[值域](Proof/R5UpperEnumerationGraph.lean#L50) 恰为不超过末值的所有可容许序数。
+[枚举句的语义](Proof/R5UpperEnumerationSentence.lean#L43) 要求有一张严格递增的集合图 $\Omega$，其中 $\Omega(i)$ 表示从 $0$ 起编号的第 $i$ 个可容许序数。它的[下标](Proof/R5UpperEnumerationGraph.lean#L38) 从 $0$ 到 $\omega_1+1$，两端都取，故定义域是 $\omega_1+2$。其[值域](Proof/R5UpperEnumerationGraph.lean#L50) 恰为不超过末值的所有可容许序数。
 
-若有 $W(i)<i$，在模型内取最小的这种下标 $i$。令 $j=W(i)$，则 $W(j)<W(i)=j$，矛盾。故 $W(\Omega+1)\geq\Omega+1>\Omega$。取[末值本身](Proof/R5UpperEnumerationGraph.lean#L89) 就满足 $D_1$ 的要求。于是可把 $D_1$ 的良序证明[按同一呈示转给 $U$](Proof/R5UpperEnumeration.lean#L52)，并得[范数的单调性](Proof/R5UpperEnumeration.lean#L57)。
+若有 $\Omega(i)<i$，在模型内取最小的这种下标 $i$。令 $j=\Omega(i)$，则 $\Omega(j)<\Omega(i)=j$，矛盾。故 $\Omega(\omega_1+1)\geq\omega_1+1>\omega_1$。取[末值本身](Proof/R5UpperEnumerationGraph.lean#L89) 就满足 $D_1$ 的要求。于是可把 $D_1$ 的良序证明[按同一呈示转给 $U$](Proof/R5UpperEnumeration.lean#L52)，并得[范数的单调性](Proof/R5UpperEnumeration.lean#L57)。
 
 ## 6　为什么 $D_1$ 能证明同一个 $H$ 良序
 
@@ -135,7 +135,7 @@ $K=\mathsf{KP}_\omega+\exists\omega_1$，其中 $\mathsf{KP}_\omega$ 含无穷�
 
 ### 两层共享什么
 
-在环境模型 $V$ 中取其可构造宇宙 $N=L^V$，由 $D_1$ 取得内层 $M=L_\alpha^N$。记 $a=\omega_1^N$，则 $a\leq\Omega<\alpha$。由[层的构造](Proof/R5AdmissibleModelLayer.lean#L52) 和[满足表的转移](Proof/R5AdmissibleModelLayer.lean#L189)，内层通过所需的公理检验。$N$ 的实数都已出现在 $L_a^N$ 中，所以 $M$ 和 $N$ [共享实数](Proof/R5AdmissibleModelLayer.lean#L86)，也有相同的自然数和[第一不可数序数](Proof/R5AdmissibleModelLayer.lean#L96)。
+在环境模型 $V$ 中取其可构造宇宙 $N=L^V$，由 $D_1$ 取得内层 $M=L_\alpha^N$。记 $a=\omega_1^N$，则 $a\leq\omega_1^V<\alpha$。由[层的构造](Proof/R5AdmissibleModelLayer.lean#L52) 和[满足表的转移](Proof/R5AdmissibleModelLayer.lean#L189)，内层通过所需的公理检验。$N$ 的实数都已出现在 $L_a^N$ 中，所以 $M$ 和 $N$ [共享实数](Proof/R5AdmissibleModelLayer.lean#L86)，也有相同的自然数和[第一不可数序数](Proof/R5AdmissibleModelLayer.lean#L96)。
 
 在 $N$ 中，用共同的 $\omega$ 和实数集 $\mathcal R$ 作前两类，用 $M$ 中所有 $\mathcal R$ 的子集组成第三类，即
 

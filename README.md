@@ -3,12 +3,14 @@
 [主定理 `R5TRExtraComplete.upper`](Proof/R5TRExtraComplete.lean#L54) 在 Lean 中同时给出普通 BTBMS 全部标准有限式的良序证明和序型 $B$ 的严格上界
 
 $$
-\boxed{B < \lvert \mathsf{KP}+W(\omega_1+1)\rvert_{\mathrm{WO}}.}
+\boxed{B < \lvert \mathsf{KP}+\Omega(\omega_1+1)\rvert_{\mathrm{WO}}.}
 $$
 
 **左端**取 `BTBMS.Std` 上的语法序 `BTBMS.Std.lt`，不计形式顶元。标准式从各个种子 `seed m` 出发经有限次展开得到。同一式即使有多条生成历史也只算一次。
 
-**右端**取理论能证明良序的实际递归呈示的序型上确界。良序句指定域与比较程序。这里的理论 $U$ 以 $K=\mathsf{KP}_\omega+\exists\omega_1$ 为基础，加上[一条枚举图公理](Proof/R5UpperEnumerationSentence.lean#L101)。令 $\Omega$ 为环境模型中的第一不可数序数。图从下标 $0$ 起，严格递增地列尽不超过末值的可容许序数。末下标为 $\Omega+1$，定义域为 $\Omega+2$。
+**右端**取理论能证明良序的实际递归呈示的序型上确界。良序句指定域与比较程序。理论 $U$ 以 $K=\mathsf{KP}_\omega+\exists\omega_1$ 为基础，加上[一条枚举图公理](Proof/R5UpperEnumerationSentence.lean#L101)。
+
+记 $\omega_1$ 为环境模型中的第一不可数序数。用 $\Omega$ 从下标 $0$ 起严格递增地枚举可容许序数。公理要求枚举到 $\Omega(\omega_1+1)$，因此末下标为 $\omega_1+1$，枚举图的定义域为 $\omega_1+2$。
 
 ## 证明的两个关键点
 
@@ -35,4 +37,4 @@ $$
 
 [证明导读](PROOF.md) 解释种子 $0,1$、模型中的程序、末级矛盾及右端理论。[构建说明](BUILD.md) 和[来源清单](SOURCES.md) 供复验时查阅。
 
-本定理给出上界。确定 $B$ 的精确值和证明下界 $\lvert K\rvert_{\mathrm{WO}} < B$ 都需要另外的论证。这里的 $W$ 专指可容许序数的枚举。
+本定理给出上界。确定 $B$ 的精确值和证明下界 $\lvert K\rvert_{\mathrm{WO}} < B$ 都需要另外的论证。

@@ -10,8 +10,8 @@ open OrdinalBridge
 noncomputable section
 variable {U : Type} {V : ℕ → U → U → Prop}
 
-def D₁ (V : Relation U) : Prop := KP V ∧ ∃ w Ω μ c,
-  Head.Omega V w ∧ FirstUncountable V Ω w ∧ Mem V Ω μ ∧ RealLevel V μ c ∧ CheckedKP V c
+def D₁ (V : Relation U) : Prop := KP V ∧ ∃ w ω₁ μ c,
+  Head.Omega V w ∧ FirstUncountable V ω₁ w ∧ Mem V ω₁ μ ∧ RealLevel V μ c ∧ CheckedKP V c
 
 variable [Nonempty U]
 
@@ -40,24 +40,24 @@ theorem inner_kp (H : Core V) (c : Obj V) (wc : Mem V H.omega c.val)
     (Schema.base_iff.mpr (checked_kp H wc check) p h))
 
 structure Layer (V : Relation U) [Nonempty U] extends DoubleHead V where
-  Ω : U
-  first : FirstUncountable V Ω H.omega
-  le : Upto V Ω a.val
+  ω₁ : U
+  first : FirstUncountable V ω₁ H.omega
+  le : Upto V ω₁ a.val
   μ : Obj V
   c : Obj V
-  high : Mem V Ω μ.val
+  high : Mem V ω₁ μ.val
   topLevel : RealLevel (inL V) μ c
   checked : CheckedKP V c.val
 
 theorem layer (h : D₁ V) : Nonempty (Layer V) := by
-  obtain ⟨M,w,Ω,μ,c,n,q,k,l,s⟩ := h
+  obtain ⟨M,w,ω₁,μ,c,n,q,k,l,s⟩ := h
   let H : Core V := ⟨M,w,n⟩
   letI : Nonempty (Obj V) := ⟨H.natural⟩
   obtain ⟨a,first,le⟩ := H.class_first q
   obtain ⟨z,e,_⟩ := H.class_kp.layers first.1
   let i : Obj V := ⟨μ,M.inL_ord l.ord⟩
   let b : Obj V := ⟨c,l.isL M⟩
-  exact ⟨⟨⟨H,a,z,first,e⟩,Ω,q,le,i,b,k,(H.class_level i b).mpr l,s⟩⟩
+  exact ⟨⟨⟨H,a,z,first,e⟩,ω₁,q,le,i,b,k,(H.class_level i b).mpr l,s⟩⟩
 
 namespace Layer
 variable (L : Layer V)

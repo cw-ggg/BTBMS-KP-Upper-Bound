@@ -5,7 +5,7 @@ set_option autoImplicit false
 namespace R5UpperEnumeration
 open GapStudy.Separation OmegaY.PTO.Gap OmegaY.PTO.Gap.Reduct OmegaY.PTO.Gap.Thin
 open OneY.PairPTO.ACA.Second BoundedDef Parse R5AdmissibleModel
-variable {X : Type} {V : Relation X} {w Ω s d f t i y : X}
+variable {X : Type} {V : Relation X} {w ω₁ s d f t i y : X}
 
 /-- 小下标处也要核验无穷。`CheckedKP` 本身只检查固定封闭条件和内部模式。 -/
 def Admissible (V : Relation X) (w y : X) : Prop :=
@@ -14,15 +14,15 @@ def Admissible (V : Relation X) (w y : X) : Prop :=
 def Increasing (V : Relation X) (f : X) : Prop :=
   ∀ i j x y, Graph.Entry V f i x → Graph.Entry V f j y → Mem V i j → Mem V x y
 
-/-- s 是最后下标，d 是全域，t 是图在 s 处的值。 -/
+/-- f 是从 0 起编号的可容许序数枚举图 Ω，s 是末下标，d 是定义域，t = Ω(s)。 -/
 def Enumerates (V : Relation X) (w s d f t : X) : Prop :=
   Graph.OnDomain V f d ∧ Graph.Entry V f s t ∧ Increasing V f ∧
   (∀ i y, Graph.Entry V f i y → Admissible V w y) ∧
   ∀ y, Upto V t y → Admissible V w y → ∃ i, Graph.Entry V f i y
 
 def HasEnumeration (V : Relation X) : Prop :=
-  ∃ Ω w, Head.Omega V w ∧ LeastUncountable V Ω w ∧
-    ∃ s d f t, Check.Succ V Ω s ∧ Check.Succ V s d ∧ Enumerates V w s d f t
+  ∃ ω₁ w, Head.Omega V w ∧ LeastUncountable V ω₁ w ∧
+    ∃ s d f t, Check.Succ V ω₁ s ∧ Check.Succ V s d ∧ Enumerates V w s d f t
 
 theorem Admissible.ord (h : Admissible V w y) : Head.Ord V y := by
   obtain ⟨_,l,_⟩ := h
@@ -60,7 +60,7 @@ theorem Enumerates.range (h : Enumerates V w s d f t) (b : Check.Succ V s d) (y 
 
 variable [Nonempty X]
 
-/-- 若 W(i)=y∈i，则 y 也是坏下标。极小性只用环境 KP 的公式归纳。 -/
+/-- 若 Ω(i)=y∈i，则 y 也是坏下标。极小性只用环境 KP 的公式归纳。 -/
 theorem no_drop (M : KP V) (o : Head.Ord V d) (g : Graph.OnDomain V f d)
     (inc : Increasing V f) (m : Mem V i d) (e : Graph.Entry V f i y) : ¬Mem V y i := by
   intro bad
@@ -79,16 +79,16 @@ theorem Enumerates.dominates (h : Enumerates V w s d f t) (M : KP V) (o : Head.O
   exact (no_drop M o h.1 h.2.2.1 m e k).elim
 
 theorem Enumerates.last_above (h : Enumerates V w s d f t) (M : KP V)
-    (o : Head.Ord V Ω) (a : Check.Succ V Ω s) (b : Check.Succ V s d) : Mem V Ω t := by
+    (o : Head.Ord V ω₁) (a : Check.Succ V ω₁ s) (b : Check.Succ V s d) : Mem V ω₁ t := by
   have os := KP.succ_ord o a
-  have l := (a Ω).mpr (.inr rfl)
+  have l := (a ω₁).mpr (.inr rfl)
   rcases h.dominates M (KP.succ_ord os b) ((b s).mpr (.inr rfl)) h.2.1 with k|k
   · exact (h.2.2.2.1 _ _ h.2.1).ord.1 _ k _ l
   exact k ▸ l
 
 theorem HasEnumeration.to_D₁ (h : HasEnumeration V) (M : KP V) : D₁ V := by
-  obtain ⟨Ω,w,n,q,s,d,f,t,a,b,g⟩ := h
+  obtain ⟨ω₁,w,n,q,s,d,f,t,a,b,g⟩ := h
   obtain ⟨c,l,_,k⟩ := g.2.2.2.1 _ _ g.2.1
-  exact ⟨M,w,Ω,t,c,n,(M.w1_iff n _).mp q,g.last_above M q.1 a b,l,k⟩
+  exact ⟨M,w,ω₁,t,c,n,(M.w1_iff n _).mp q,g.last_above M q.1 a b,l,k⟩
 
 end R5UpperEnumeration

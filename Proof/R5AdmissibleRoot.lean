@@ -12,7 +12,7 @@ open R5AdmissibleDomain R5AdmissibleModel
 /-- 为已有的命名头补入 D₁ 的层。这里对齐的是同一个环境 ω 和 L 的首不可数序数。 -/
 theorem extend_layer {X : Type} [Nonempty X] {W : Relation X} (h : D₁ W) (A : DoubleHead W) :
     ∃ L : Layer W, L.toDoubleHead = A := by
-  obtain ⟨M,w,Ω,μ,c,n,q,k,l,s⟩ := h
+  obtain ⟨M,w,ω₁,μ,c,n,q,k,l,s⟩ := h
   have eq := Schema.omega_unique M n A.H.least
   subst w
   letI : Nonempty (Obj W) := ⟨A.H.natural⟩
@@ -25,7 +25,7 @@ theorem extend_layer {X : Type} [Nonempty X] {W : Relation X} (h : D₁ W) (A : 
   subst a
   let i : Obj W := ⟨μ,M.inL_ord l.ord⟩
   let b : Obj W := ⟨c,l.isL M⟩
-  exact ⟨⟨A,Ω,q,le,i,b,k,(A.H.class_level i b).mpr l,s⟩,rfl⟩
+  exact ⟨⟨A,ω₁,q,le,i,b,k,(A.H.class_level i b).mpr l,s⟩,rfl⟩
 
 variable {c : Checker} (k : Implementation c)
 

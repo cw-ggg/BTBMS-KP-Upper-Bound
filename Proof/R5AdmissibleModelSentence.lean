@@ -91,14 +91,14 @@ theorem checked_real : checked.Real V D σ ζ ↔ CheckedKP V (σ 4) := by
   simp (disch:=decide) only [checked,CheckedKP,Real,safe_real,Truth.row_real,scheme_real,
     update_self,update_of_ne]
 
-/-- `0` 先存 Ω，转存 `7` 后用 `0,1,2` 核验层历史。 -/
+/-- `0` 先存 ω₁，转存 `7` 后用 `0,1,2` 核验层历史。 -/
 def above : Formula := .ex 0 (.ex 3 (.and Schema.natural (.and Schema.initial
   (.ex 7 (.and (.eq 7 0) (.ex 0 (.ex 1 (.ex 2 (.and (bel 7 0)
     (.and (Levels.history Truth.checks) (.ex 4 (.and (.eq 4 2) checked))))))))))))
 
 theorem above_real : above.Real V D σ ζ ↔
-    ∃ Ω w, Head.Omega V w ∧ LeastUncountable V Ω w ∧ ∃ μ g c,
-      Mem V Ω μ ∧ Levels.History.Runs V μ g c ∧ CheckedKP V c := by
+    ∃ ω₁ w, Head.Omega V w ∧ LeastUncountable V ω₁ w ∧ ∃ μ g c,
+      Mem V ω₁ μ ∧ Levels.History.Runs V μ g c ∧ CheckedKP V c := by
   simp (disch:=decide) only [above,Real,Schema.natural_real,Schema.initial_real,
     Levels.history_real (Truth.checked V),checked_real,bel,Mem,update_self,update_of_ne,
     exists_eq_left]
@@ -130,12 +130,12 @@ theorem pure_models : Schema.Models V D₁Pure ↔ D₁ V := by
   constructor
   · intro h
     obtain ⟨M,_⟩ := (Schema.k_models (V:=V)).mp fun _ k => h _ (.inr k)
-    obtain ⟨Ω,w,n,q,μ,g,c,u,l,t⟩ := above_real.mp (h _ (.inl rfl)
+    obtain ⟨ω₁,w,n,q,μ,g,c,u,l,t⟩ := above_real.mp (h _ (.inl rfl)
       (fun _ => Classical.arbitrary U) (fun _ _ => False) (fun _ => trivial))
-    exact ⟨M,w,Ω,μ,c,n,(M.w1_iff n Ω).mp q,u,⟨g,l⟩,t⟩
-  rintro ⟨M,w,Ω,μ,c,n,q,u,⟨g,l⟩,t⟩ p (rfl|k)
-  · exact fun _ _ _ => above_real.mpr ⟨Ω,w,n,(M.w1_iff n Ω).mpr q,μ,g,c,u,l,t⟩
-  exact Schema.k_models.mpr ⟨M,w,Ω,n,q⟩ _ k
+    exact ⟨M,w,ω₁,μ,c,n,(M.w1_iff n ω₁).mp q,u,⟨g,l⟩,t⟩
+  rintro ⟨M,w,ω₁,μ,c,n,q,u,⟨g,l⟩,t⟩ p (rfl|k)
+  · exact fun _ _ _ => above_real.mpr ⟨ω₁,w,n,(M.w1_iff n ω₁).mpr q,μ,g,c,u,l,t⟩
+  exact Schema.k_models.mpr ⟨M,w,ω₁,n,q⟩ _ k
 
 theorem named_models : Schema.Models V D₁Named ↔ D₁ V ∧ Schema.Models V Schema.KNamed := by
   constructor
