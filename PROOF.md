@@ -20,7 +20,7 @@
 
 ## 1　标准式与初段程序
 
-`BTBMS.Statement` 中的 `BTBMS.Std` 由标准有限森林组成，按森林本身的语法序比较。由种子出发经有限次成功展开就得到这些森林。空森林可以在定义标准域时原地不动。论终止时，[真正的一步](Proof/R5AdmissibleDomainOrder.lean#L111) 要求源非空，且某个下标使 `BTBMS.expand` 恰好返回目标。这一步严格下降。
+在 test_alpha0 的[原文](https://github.com/zball-bz/btbms-formalization/blob/4f31c78af5b13e779a2a98c2e93db511be2ef83d/paper/BTBMS_Independent_Reconstruction_20261027.pdf)所研究的普通系统里，沿用 zball-bz 的形式化。该形式化的 [`BTBMS.Std`](https://github.com/zball-bz/btbms-formalization/blob/4f31c78af5b13e779a2a98c2e93db511be2ef83d/lean/BTBMS/Statement.lean#L27-L30) 由标准有限森林组成，按森林本身的语法序比较。由[种子出发经有限次成功展开](https://github.com/zball-bz/btbms-formalization/blob/4f31c78af5b13e779a2a98c2e93db511be2ef83d/lean/BTBMS/Expansion.lean#L194-L247)就得到这些森林。空森林可以在定义标准域时原地不动。论终止时，[真正的一步](Proof/R5AdmissibleDomainOrder.lean#L111) 要求源非空，且某个下标使 `BTBMS.expand` 恰好返回目标。这一步严格下降。
 
 令 <i>I</i><sub><i>m</i></sub> 为全体满足 <i>x</i> ≤ <i>L</i><sub><i>m</i></sub> 的标准式。种子严格递增，每个标准式都落在某段中。由于 <i>I</i><sub><i>m</i></sub> 是[闭初段](Proof/R5AdmissibleDomainOrder.lean#L15)，段内一点的所有前驱也都在这段中。因此只要逐段证明良序，就得到[全域良序](Proof/R5AdmissibleDomainOrder.lean#L70) 和[序型公式](Proof/R5AdmissibleDomainOrder.lean#L161)
 

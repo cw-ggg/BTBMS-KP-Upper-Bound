@@ -2,6 +2,15 @@
 
 [KP 严格上界](Proof/R5TRExtraComplete.lean)沿用原来的 916 个模块。原版 iBLP 定位的八个入口为[下界图](Proof/R5TriLowerLimit.lean)、[嵌套图](Proof/R5NewPositionGraph.lean)、[证书与最短地址](Proof/R5TriDepthShortest.lean)、[最短性](Proof/R5NewLocated.lean)、[站位条件](Proof/R5TriUpper.lean)、[逐程序比较](Proof/R5NewClock.lean)、[全域严格上界](Proof/R5NewClockComplete.lean)与[有限后继的最短地址](Proof/R5AddressFinite.lean)。从这九个入口沿直接导入递归取得 1946 个本地模块，含 1686 个 `R5` 模块和 260 个桥接模块。目录 `Proof/` 是源码根，模块名不带 `Proof.` 前缀。[PROOF.sha256](PROOF.sha256) 逐文件记录原始字节的 SHA-256。
 
+## 定义与论证出处
+
+- **普通 BTBMS** 采用 test_alpha0 的[论文](https://github.com/zball-bz/btbms-formalization/blob/4f31c78af5b13e779a2a98c2e93db511be2ef83d/paper/BTBMS_Independent_Reconstruction_20261027.pdf)和 zball-bz 的 Lean 形式化，见[展开、种子与标准域](https://github.com/zball-bz/btbms-formalization/blob/4f31c78af5b13e779a2a98c2e93db511be2ef83d/lean/BTBMS/Expansion.lean#L194-L247)及[语法序](https://github.com/zball-bz/btbms-formalization/blob/4f31c78af5b13e779a2a98c2e93db511be2ef83d/lean/BTBMS/Statement.lean#L27-L30)。程序记法可对照 SmileLee-lyx 的 [ne-rewritten 普通版 `FS`](https://github.com/SmileLee-lyx/ne-rewritten/blob/06201a1749665a09fc67dac7cd2519bbb9bcc85b/src/notations/BM-like/BTBM.ts#L235)。
+- **原版 iBLP** 的[图操作](https://github.com/hzyhhzy/laver-table-results/blob/d736642700645d84b608f9cf264a91f80889d543/iblp/030/lean/IBLP030.lean#L150-L164)和[从极限出发的地址](https://github.com/hzyhhzy/laver-table-results/blob/d736642700645d84b608f9cf264a91f80889d543/iblp/030/lean/IBLP030.lean#L14936-L14944)来自 HZY。严格初段的[秩函数](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/dependencies/IBLPShift/Ranks.lean#L120)沿用 zball-bz 的定义。
+- **严格上界** 中的三类理论及截断论证参考 HZY 的 [`kp-strict.md`](https://github.com/hzyhhzy/column-ordinal-notations-hzy/blob/0d3409396b9cafe8cace3dc6cb18affa051ef520/research/ordinal-comparisons-20261226/papers/iblp/kp-strict.md) 第 1、2、3、5 节。本仓库给出[所用理论的具体公理](Proof/R5AdmissibleDomainTheory.lean)和[对同一棵树的反驳与严格界](Proof/R5NewClockComplete.lean)。
+- **图的比较与地址** 用到 zball-bz 的[站位](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/Station/Position.lean#L47-L54)、[最短路径检验](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/dependencies/IBLPShift/StarShortest.lean)和[030111 的秩上界](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/YNext/WeakBounds.lean#L35-L46)，以及 Phyrion 的[有限反射条件](https://github.com/Phyrion1343/WO-PTO-Lean/blob/b4dc2463930f30eea58652e6055ad94e9380e1be/TBMS/PTO/Levels.lean#L8)与[普通森林递归展开](https://github.com/Phyrion1343/TBMS-1Y-Lean/blob/be6ab829f27091d9d98b2e09d3d5532cc7a159e2/tbms-y/btbms-lean/BFRaw.lean#L119-L139)。
+
+论文与程序链接用于说明来源。下表另列构建直接使用的上游 Lean 快照。
+
 ## 固定输入
 
 [上游锁](scripts/upstream-lock.json) 固定 5021 个上游模块的路径、摘要和导入。`stage` 分三组，依次为 4315、664、42 个模块。Lean 4.33.1 解析头部时计入隐式 `Init`，按首次出现顺序去重。编译选项见 `rootOptions`。

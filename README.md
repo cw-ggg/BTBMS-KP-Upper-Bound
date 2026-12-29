@@ -2,6 +2,8 @@
 
 普通 BTBMS 的全部标准有限式按语法序构成良序。记它的序型为 <i>B</i>。本仓库用 Lean 4 证明了两个严格上界，分别用集合论的可证良序范数和原版 iBLP 的具体地址表示。
 
+**定义与证明来源。** 普通 BTBMS 见 test_alpha0 的[论文](https://github.com/zball-bz/btbms-formalization/blob/4f31c78af5b13e779a2a98c2e93db511be2ef83d/paper/BTBMS_Independent_Reconstruction_20261027.pdf)和 zball-bz 的[标准域定义](https://github.com/zball-bz/btbms-formalization/blob/4f31c78af5b13e779a2a98c2e93db511be2ef83d/lean/BTBMS/Expansion.lean#L240-L247)。原版 iBLP 采用 HZY 的[图操作](https://github.com/hzyhhzy/laver-table-results/blob/d736642700645d84b608f9cf264a91f80889d543/iblp/030/lean/IBLP030.lean#L150-L164)和 zball-bz 的[秩函数](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/dependencies/IBLPShift/Ranks.lean#L120)。 严格上界中处理非标准模型的截断论证参考了 [HZY 的论文](https://github.com/hzyhhzy/column-ordinal-notations-hzy/blob/0d3409396b9cafe8cace3dc6cb18affa051ef520/research/ordinal-comparisons-20261226/papers/iblp/kp-strict.md)。详见[证明范围与所用版本](SOURCES.md#定义与论证出处)。
+
 ## 原版 iBLP 中的位置
 
 记 <i>R</i>(<i>X</i>) 为原版 iBLP 中严格小于图 <i>X</i> 的标准图所成的序型。[`ordinary_strict`](Proof/R5NewClockComplete.lean#L27-L28) 证明普通 BTBMS 的全序型严格小于 <i>R</i>(0302)。结合两个有明确地址的下界图，得到
