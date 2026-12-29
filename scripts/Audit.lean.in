@@ -1,5 +1,5 @@
 import Lean
-import R5TRExtraComplete
+-- ENTRY_IMPORTS
 
 open Lean in
 run_elab do

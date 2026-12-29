@@ -1,20 +1,20 @@
 # 证明源码与上游构建
 
-[唯一入口](Proof/R5TRExtraComplete.lean) 是 `R5TRExtraComplete`。从它递归展开直接导入得到 [Proof](Proof/) 内 916 个模块，含 880 个 `R5` 模块和 36 个桥接模块。桥接源码已随附，包括 `OrdinalBridge` 的 6 个模块。目录 `Proof/` 是源码根，模块名不带 `Proof.` 前缀。[PROOF.sha256](PROOF.sha256) 逐文件记录原始字节的 SHA-256。
+[KP 严格上界](Proof/R5TRExtraComplete.lean)沿用原来的 916 个模块。加入[下界图](Proof/R5TriLowerLimit.lean)、[证书与最短地址](Proof/R5TriDepthShortest.lean)、[站位条件](Proof/R5TriUpper.lean)和[全域非严格上界](Proof/R5NewClock.lean)后，沿直接导入递归取得 1830 个本地模块，含 1570 个 `R5` 模块和 260 个桥接模块。目录 `Proof/` 是源码根，模块名不带 `Proof.` 前缀。[PROOF.sha256](PROOF.sha256) 逐文件记录原始字节的 SHA-256。
 
 ## 固定输入
 
-[上游锁](scripts/upstream-lock.json) 固定 3144 个上游模块的路径、摘要和导入。`stage` 分三组，依次为 2536、601、7 个模块。Lean 4.33.1 解析头部时计入隐式 `Init`，按首次出现顺序去重。编译选项见 `rootOptions`。
+[上游锁](scripts/upstream-lock.json) 固定 5021 个上游模块的路径、摘要和导入。`stage` 分三组，依次为 4315、664、42 个模块。Lean 4.33.1 解析头部时计入隐式 `Init`，按首次出现顺序去重。编译选项见 `rootOptions`。
 
 | 解包位置（相对 `.build/repos/`） | 公开快照 | 模块数 |
 | --- | --- | ---: |
-| `ptopin/` | [Phyrion1343/WO-PTO-Lean](https://github.com/Phyrion1343/WO-PTO-Lean/tree/b4dc2463930f30eea58652e6055ad94e9380e1be) `b4dc2463930f30eea58652e6055ad94e9380e1be` | 2085 |
-| `iblp_latest/` | [zball-bz/IBLP-PTO-Lean](https://github.com/zball-bz/IBLP-PTO-Lean/tree/22a16f5008816ea8c52de9e37b3748202c3b0102) `22a16f5008816ea8c52de9e37b3748202c3b0102` | 450 |
+| `ptopin/` | [Phyrion1343/WO-PTO-Lean](https://github.com/Phyrion1343/WO-PTO-Lean/tree/b4dc2463930f30eea58652e6055ad94e9380e1be) `b4dc2463930f30eea58652e6055ad94e9380e1be` | 2144 |
+| `iblp_latest/` | [zball-bz/IBLP-PTO-Lean](https://github.com/zball-bz/IBLP-PTO-Lean/tree/22a16f5008816ea8c52de9e37b3748202c3b0102) `22a16f5008816ea8c52de9e37b3748202c3b0102` | 2248 |
 | `IBLP030.lean` | [hzyhhzy/laver-table-results 中的单文件](https://github.com/hzyhhzy/laver-table-results/blob/d736642700645d84b608f9cf264a91f80889d543/iblp/030/lean/IBLP030.lean) `d736642700645d84b608f9cf264a91f80889d543` | 1 |
-| `tb1/` | [Phyrion1343/TBMS-1Y-Lean](https://github.com/Phyrion1343/TBMS-1Y-Lean/tree/be6ab829f27091d9d98b2e09d3d5532cc7a159e2) `be6ab829f27091d9d98b2e09d3d5532cc7a159e2` | 601 |
-| `btb/` | [zball-bz/btbms-formalization](https://github.com/zball-bz/btbms-formalization/tree/4f31c78af5b13e779a2a98c2e93db511be2ef83d) `4f31c78af5b13e779a2a98c2e93db511be2ef83d` | 7 |
+| `tb1/` | [Phyrion1343/TBMS-1Y-Lean](https://github.com/Phyrion1343/TBMS-1Y-Lean/tree/be6ab829f27091d9d98b2e09d3d5532cc7a159e2) `be6ab829f27091d9d98b2e09d3d5532cc7a159e2` | 617 |
+| `btb/` | [zball-bz/btbms-formalization](https://github.com/zball-bz/btbms-formalization/tree/4f31c78af5b13e779a2a98c2e93db511be2ef83d) `4f31c78af5b13e779a2a98c2e93db511be2ef83d` | 11 |
 
-所有 WO-PTO 模块、`Replay.lean` 和 `lake-manifest.json` 均来自 `ptopin`。普通 BTBMS 使用 `btb/lean/BTBMS/` 下的 `Syntax`、`Expansion`、`Mahlo`、`Statement`、`Plan.Spine`、`Plan.U1` 及 `Plan.U2`。各上游作品保留原许可。
+所有 WO-PTO 模块、`Replay.lean` 和 `lake-manifest.json` 均来自 `ptopin`。普通 BTBMS 使用 `btb/lean/BTBMS/` 下的 `Syntax`、`Expansion`、`Mahlo`、`Statement`、`Plan.Spine`、`Plan.U1` 至 `Plan.U5` 及 `Main`。各上游作品保留原许可。
 
 `treeSHA256` 的计算先去掉归档的单一顶层目录，再按相对路径排序，将每个普通文件的小写十六进制 SHA-256、两个空格、以 `/` 分隔的路径和换行符依次拼成 UTF-8 字节串，最后对全串取 SHA-256。`IBLP030.lean` 和各模块按原始文件字节核对。`replaySHA256` 单独固定重放器。
 
@@ -54,4 +54,4 @@ python3 -B scripts/build-upstream.py -j 4
 python3 -B scripts/verify.py -j 8
 ```
 
-[上游构建脚本](scripts/build-upstream.py) 要求 `.build/upstream/` 为空或尚不存在。若外库仅缺 `Mathlib.SetTheory.Cardinal.Cofinality.Club`，脚本从 `MATHLIB` 补编。另需 `R4LogicStandard` 直接导入的 `Mathlib.Logic.Godel.GodelBetaFunction`。成功后 `.build/upstream/upstream-modules.txt` 列出全部 3144 项。可先用 `--target BTBMS.Expansion --out .build/sample` 试编上游子集。最后一条命令单独验证本地证明，使用 `.build/repos/ptopin/Replay.lean`，产物在 `.build/proof/` 和 `.build/verify/`。内存不足可调低并发数。
+[上游构建脚本](scripts/build-upstream.py) 要求 `.build/upstream/` 为空或尚不存在。若外库仅缺 `Mathlib.SetTheory.Cardinal.Cofinality.Club`，脚本从 `MATHLIB` 补编。另需 `R4LogicStandard` 直接导入的 `Mathlib.Logic.Godel.GodelBetaFunction`。成功后 `.build/upstream/upstream-modules.txt` 列出全部 5021 项。可先用 `--target BTBMS.Expansion --out .build/sample` 试编上游子集。最后一条命令单独验证本地证明，使用 `.build/repos/ptopin/Replay.lean`，产物在 `.build/proof/` 和 `.build/verify/`。内存不足可调低并发数。

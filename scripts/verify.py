@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Strictly rebuild Proof, audit every declaration and replay six theorems from scratch."""
+"""Strictly rebuild Proof, audit every declaration and replay all root theorems from scratch."""
 import argparse
+from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from graphlib import TopologicalSorter
 import hashlib
@@ -18,15 +19,35 @@ OUT = BUILD / 'proof'
 CHECK = BUILD / 'verify'
 REPLAY = BUILD / 'repos/ptopin/Replay.lean'
 UPSTREAM = BUILD / "upstream"
-ROOT = "R5TRExtraComplete"
-ROOTS = [ROOT + "." + n for n in ("stopsAll", "perSeed", "globalWO", "upper_checked", "checked_chain", "upper")]
+ENTRIES = ('R5TRExtraComplete', 'R5TriLowerLimit', 'R5TriUpper', 'R5TriDepthShortest', 'R5NewClock')
+# Check the defining module as well as the theorem name. Two depth theorems
+# are imported by the entry module, not defined in it.
+ROOTS = {
+    **{'R5TRExtraComplete.' + n: 'R5TRExtraComplete' for n in
+       ('stopsAll', 'perSeed', 'globalWO', 'upper_checked', 'checked_chain', 'upper')},
+    **{'R5TriLower.' + n: 'R5TriLowerLimit' for n in
+       ('final', 'by_Q', 'cofinal', 'actual', 'stage_inc')},
+    **{'R5TriUpper.' + n: 'R5TriUpper' for n in ('source', 'start_iff', 'location', 'child')},
+    'R5TriDepth.optimum': 'R5TriDepthShortest',
+    'R5TriDepth.plus_optimal': 'R5TriDepthShortest',
+    'R5TriDepth.certificate': 'R5TriDepthCheck',
+    'R5TriDepth.joint': 'R5TriDepthHigh',
+    **{'R5NewClock.' + n: 'R5NewClock' for n in
+       ('ordinary', 'bound', 'strict', 'spectrum', 'station', 'each_seed')},
+    'R5NewClock.solve': 'R5NewClockSolve',
+    'R5NewClock.scheme': 'R5NewClockSolve',
+    'R5NewClock.hasW': 'R5NewClockView',
+    'R5NewClock.transfer': 'R5NewClockTransfer',
+    'R5NewClock.minimum': 'R5NewClockTransfer',
+    'R5NewClock.prevent': 'R5NewClockTransfer',
+}
 STRICT = ["-j2", "-DElab.async=false", "-DwarningAsError=true"]
 
 EXTERNAL = {'Mathlib', 'ConstructibleUniverse', 'YesMetaZFC', 'Batteries', 'Aesop',
             'Qq', 'ImportGraph', 'Plausible', 'ProofWidgets', 'LeanSearchClient', 'Cli'}
 
 # Only these compiler-generated partial implementations may be omitted by
-# Replay.lean. No exceptions are made in the six proof closures.
+# Replay.lean. No exceptions are made in the root proof closures.
 HELPERS = {
     'ArithEdge': ['R3Logic.Data.exec'],
     'OrdinalBridge.KCheck.KCheck': ['KCheck.fields', 'KCheck.physical'],
@@ -39,6 +60,54 @@ HELPERS = {
     'R5WCodeBase': ['R5WCode.ec', 'R5WCode.cc', 'R5WCode.unpack'],
     'R5UpperKernelRead': ['R5UpperKernel.groups'],
     'R5UpperKernelWrite': ['R5UpperKernel.emit'],
+    'Ferry': ['OrdinalBridge.TbmsLower.Higher.Multi.Further.Ferry.repeatRows'],
+    'FerryGrid': ['OrdinalBridge.TbmsLower.Higher.Multi.Further.Ferry.ribbon'],
+    'Grammar': ['QB.Safe', 'QB.blocks', 'QB.rows', 'QB.times'],
+    'OrdinalBridge.Beyond': ['OrdinalBridge.TbmsLower.Beyond.Val', 'OrdinalBridge.TbmsLower.Beyond.stage'],
+    'OrdinalBridge.Cap.Bundle': ['OrdinalBridge.TbmsLower.Higher.Multi.Reach.bare'],
+    'OrdinalBridge.Cap.BundleCopy': ['OrdinalBridge.TbmsLower.Higher.Multi.Reach.runRows'],
+    'OrdinalBridge.Cap.Chain': ['OrdinalBridge.TbmsLower.Higher.Multi.Forest.chain'],
+    'OrdinalBridge.Cap.Cross': ['OrdinalBridge.TbmsLower.Higher.Multi.Reach.Cross.repeatRows'],
+    'OrdinalBridge.Cap.Deck': [
+        'OrdinalBridge.TbmsLower.Higher.Multi.More.Deck.packet',
+        'OrdinalBridge.TbmsLower.Higher.Multi.More.Deck.runDeck',
+    ],
+    'OrdinalBridge.Cap.Fruit': [
+        'OrdinalBridge.TbmsLower.Higher.Multi.More.body',
+        'OrdinalBridge.TbmsLower.Higher.Multi.More.mass',
+        'OrdinalBridge.TbmsLower.Higher.Multi.More.span',
+        'OrdinalBridge.TbmsLower.Higher.Multi.More.stream',
+    ],
+    'OrdinalBridge.Cap.Marked': ['OrdinalBridge.TbmsLower.Higher.Multi.Marked.ladder'],
+    'OrdinalBridge.Cap.Twin': ['OrdinalBridge.TbmsLower.Higher.Multi.Next.Twin.blocks'],
+    'OrdinalBridge.Cap.Upper': ['OrdinalBridge.TbmsLower.Higher.Multi.Next.Upper.raw'],
+    'OrdinalBridge.Capacity': ['OrdinalBridge.Graft.weight', 'OrdinalBridge.Graft.write'],
+    'OrdinalBridge.CellRanks': ['OrdinalBridge.level', 'OrdinalBridge.links'],
+    'OrdinalBridge.FairSeed': ['OrdinalBridge.FairSeed.jump'],
+    'OrdinalBridge.Fork.Fork': ['BranchCheck.blocks', 'BranchCheck.chain3'],
+    'OrdinalBridge.Graft': ['OrdinalBridge.Graft.many'],
+    'OrdinalBridge.High.Guards': ['OrdinalBridge.TbmsLower.Higher.Strong'],
+    'OrdinalBridge.High.Hierarchy': ['OrdinalBridge.TbmsLower.Higher.psi'],
+    'OrdinalBridge.High.Level': ['OrdinalBridge.TbmsLower.Higher.level'],
+    'OrdinalBridge.High.Multi': [
+        'OrdinalBridge.TbmsLower.Higher.Multi.level',
+        'OrdinalBridge.TbmsLower.Higher.Multi.stack',
+    ],
+    'OrdinalBridge.KMore.KSecondFamily': ['KCheck.UnderK.Second.tail'],
+    'OrdinalBridge.OmegaExit.Bough': ['OmegaExit.copies'],
+    'OrdinalBridge.Payments.Incoming': ['WeakRelay.LinkFair.Incoming.pack'],
+    'OrdinalBridge.Refresh.Revisit': ['OrdinalBridge.Deeper.Revisit.time'],
+    'OrdinalBridge.Refresh.Words': ['WeakRelay.LinkFair.Refresh.Word.weight'],
+    'OrdinalBridge.Relay': ['WeakRelay.fan'],
+    'OrdinalBridge.StepUp': ['StepUp.beamSeries', 'StepUp.chain', 'StepUp.pairs'],
+    'OrdinalBridge.TbmsLadder': ['OrdinalBridge.TbmsLower.Ladder.block'],
+    'OrdinalBridge.TbmsLower': ['OrdinalBridge.TbmsLower.Strong'],
+    'OrdinalBridge.TbmsVeblen': ['OrdinalBridge.TbmsLower.phi'],
+    'OrdinalBridge.TreeProjection': ['WeakRelay.LinkFair.Projection.Supported'],
+    'R4HistoryMoves': ['QB.History.Shaped'],
+    'R4HistorySeed': ['QB.History.Phys.follow'],
+    'R4LogicPure': ['R4Logic.PureProof.project'],
+    'WordPrice': ['WordPrice.cursor'],
 }
 EXPECTED = [(m, n + '._unsafe_rec') for m, names in HELPERS.items() for n in names]
 
@@ -58,12 +127,12 @@ def sources():
             raise SystemExit(f'Forbidden token in {path}')
         files[name] = path
     data = ('\n'.join(manifest) + '\n').encode()
-    if data != Path('PROOF.sha256').read_bytes() or ROOT not in files:
+    if data != Path('PROOF.sha256').read_bytes() or not set(ENTRIES) <= files.keys():
         raise SystemExit('Proof sources differ from PROOF.sha256 or root is missing')
     return files, data
 
 
-def environment(files, lock):
+def input_environment(files, lock):
     if hashlib.sha256(REPLAY.read_bytes()).hexdigest() != lock['replaySHA256']:
         raise SystemExit('Replay.lean differs from upstream lock')
     if (UPSTREAM / 'upstream-modules.txt').read_text().splitlines() != sorted(lock['modules']):
@@ -83,15 +152,20 @@ def environment(files, lock):
             obj = base / (name.replace('.', '/') + '.olean')
             if obj.exists():
                 raise SystemExit(f'Stale Proof object in input search path: {obj}')
+    env = os.environ.copy()
+    env.pop('LEAN_SRC_PATH', None)
+    env['LEAN_PATH'] = os.pathsep.join(str(p.resolve()) for p in [OUT, UPSTREAM, *libs])
+    return env
+
+
+def environment(files, lock):
+    env = input_environment(files, lock)
     for dest in [OUT, CHECK]:
         if dest.is_symlink() or os.pathsep in str(dest.resolve()):
             raise SystemExit(f'Invalid output directory {dest}')
         dest.mkdir(exist_ok=True)
         if any(dest.iterdir()):
             raise SystemExit(f'Use a new or empty directory for {dest}')
-    env = os.environ.copy()
-    env.pop('LEAN_SRC_PATH', None)
-    env['LEAN_PATH'] = os.pathsep.join(str(p.resolve()) for p in [OUT, UPSTREAM, *libs])
     return env
 
 
@@ -108,12 +182,18 @@ def dependencies(lean, env, files, lock):
                 raise SystemExit(f'Unlocked import {name} -> {dep}')
         graph[name] = sorted(deps & files.keys())
     order = list(TopologicalSorter(graph).static_order())
-    depth = {ROOT: 0}
+    # Retain the original six-root module boundary within the union.
+    baseline = {ENTRIES[0]}
+    depth = dict.fromkeys(ENTRIES, 0)
     for name in reversed(order):
         if name not in depth:
-            raise SystemExit(f'Module outside the import closure of {ROOT}: {name}')
+            raise SystemExit(f'Module outside the entry import closure: {name}')
+        if name in baseline:
+            baseline.update(graph[name])
         for dep in graph[name]:
             depth[dep] = max(depth.get(dep, 0), depth[name] + 1)
+    if len(baseline) != 916 or sum(n.startswith('R5') for n in baseline) != 880:
+        raise SystemExit('Expected 880 R5 modules and 36 bridges in the original entry closure')
     print(f'{len(graph)} local modules, {sum(map(len, graph.values()))} local imports', flush=True)
     return graph, depth
 
@@ -160,14 +240,33 @@ def compile_all(lean, env, files, graph, depth, jobs):
 
 
 def check_inventory(files, lock):
-    counts = {}
+    counts, skipped = {}, {}
     for row in (CHECK / 'modules.tsv').read_text().splitlines():
-        name, count, _, _ = row.split('\t')
+        name, count, omitted, _ = row.split('\t')
+        if name in counts:
+            raise SystemExit(f'Duplicate module in inventory: {name}')
         counts[name] = int(count)
+        skipped[name] = int(omitted)
     imported = files.keys() | lock['modules'].keys()
     if not imported <= counts.keys() or any(
             m.split('.')[0] not in EXTERNAL | {'Init', 'Std', 'Lean'} for m in counts.keys() - imported):
         raise SystemExit('Loaded modules differ from the import closure')
+    exclusions = Counter()
+    kinds = Counter()
+    local_helpers = []
+    for row in (CHECK / 'excluded.tsv').read_text().splitlines():
+        mod, kind, name = row.split('\t', 2)
+        if kind not in {'unsafe', 'partial'} or mod not in counts:
+            raise SystemExit(f'Invalid exclusion: {row}')
+        exclusions[mod] += 1
+        kinds[kind] += 1
+        if mod in files:
+            local_helpers.append((mod, kind, name))
+    if (any(exclusions[m] != n for m, n in skipped.items()) or
+            sorted(local_helpers) != sorted((m, 'partial', n) for m, n in EXPECTED)):
+        raise SystemExit('Exclusions differ from module counts or local runtime helpers')
+    print(f"Outside root closure (all imported records): {kinds['unsafe']} unsafe, "
+          f"{kinds['partial']} partial. Local subset: 0 unsafe, {len(local_helpers)} partial.", flush=True)
     generators = [m for m, p in files.items() if 'run_elab' in p.read_text()]
     records = sum(counts[m] for m in generators)
     if len(generators) != 13 or records != 1911 or any(counts[m] == 0 for m in generators):
@@ -178,6 +277,7 @@ def check_inventory(files, lock):
 def audit(lean, env, modules):
     log = CHECK / 'audit.log'
     script = Path('scripts/Audit.lean.in').read_text()
+    script = script.replace('-- ENTRY_IMPORTS', '\n'.join('import ' + m for m in ENTRIES))
     script = script.replace('-- MODULE_NAMES', ', '.join('`' + m for m in modules))
     script += ''.join(f'\n#check @{n}\n#print axioms {n}\n' for n in ROOTS)
     audit_file = CHECK / 'Audit.lean'
@@ -187,7 +287,8 @@ def audit(lean, env, modules):
             f'runtime {m} {n}' for m, n in EXPECTED):
         raise SystemExit(f'Unexpected runtime implementations, see {log}')
     for name in ROOTS:
-        expected = f"'{name}' depends on axioms: [propext, Classical.choice, Quot.sound]"
+        axioms = 'propext, Quot.sound' if name == 'R5TriLower.by_Q' else 'propext, Classical.choice, Quot.sound'
+        expected = f"'{name}' depends on axioms: [{axioms}]"
         if lines.count(expected) != 1:
             raise SystemExit(f'Unexpected axioms for {name}, see {log}')
         print(expected)
@@ -214,13 +315,20 @@ def audit(lean, env, modules):
 
     closure = CHECK / 'UpperClosure.lean'
     script = Path('scripts/UpperClosure.lean.in').read_text()
-    closure.write_text(script.replace('-- ROOT_NAMES', ', '.join('`' + n for n in ROOTS)))
+    script = script.replace('-- ENTRY_MODULES', ', '.join(f'{{module := `{m}}}' for m in ENTRIES))
+    roots = ',\n    '.join(f'(`{n}, `{m})' for n, m in ROOTS.items())
+    closure.write_text(script.replace('-- ROOT_ORIGINS', roots))
     log = CHECK / 'closure.log'
     lines = run(lean, env, ['--run', closure.name], log, cwd=CHECK)
+    bases = [s for s in lines if s.startswith('empty_imports=')]
+    complete = [s for s in lines if ' kernel replay complete:' in s]
+    labels = ['alternate List.foldl.eq_def', 'alternate OmegaY.Canonical.growColumn.eq_def', 'combined']
     if ([s.split()[0] for s in lines if s.startswith('root=')] != ['root=' + n for n in ROOTS]
-            or not any(s.startswith('empty_imports=0 ') for s in lines)
-            or not re.fullmatch(r'combined kernel replay complete: types=[1-9]\d* '
-                                r'values=[1-9]\d* unsafe_or_partial=0', lines[-1])):
+            or len(bases) != len(labels) or not all(s.startswith('empty_imports=0 ') for s in bases)
+            or len(complete) != len(labels) or lines[-1] != complete[-1]
+            or any(not re.fullmatch(re.escape(label) + r' kernel replay complete: types=[1-9]\d* '
+                                    r'values=[1-9]\d* unsafe_or_partial=0', line)
+                   for label, line in zip(labels, complete, strict=True))):
         raise SystemExit(f'Incomplete proof replay, see {log}')
     print(*lines, sep='\n', flush=True)
 
@@ -237,10 +345,10 @@ def main():
     if subprocess.check_output([lean, '--short-version'], text=True).strip() != '4.33.1' or lock['lean'] != '4.33.1':
         parser.error('Lean 4.33.1 required')
     files, manifest = sources()
-    if len(files) != 916 or sum(n.startswith('R5') for n in files) != 880:
-        parser.error('Expected 880 R5 modules and 36 bridge modules')
-    if len(lock['modules']) != 3144:
-        parser.error('Expected 3144 upstream modules')
+    if len(files) != 1830 or sum(n.startswith('R5') for n in files) != 1570:
+        parser.error('Expected 1570 R5 modules and 260 bridge modules')
+    if len(lock['modules']) != 5021:
+        parser.error('Expected 5021 upstream modules')
     env = environment(files, lock)
     print(f'Lean 4.33.1, PROOF.sha256 digest {hashlib.sha256(manifest).hexdigest()}', flush=True)
     graph, depth = dependencies(lean, env, files, lock)

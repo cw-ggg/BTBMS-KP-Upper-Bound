@@ -24,9 +24,21 @@ $$
 B\leq\lvert S\rvert_{\mathrm{WO}}\leq r < r+1\leq\lvert U\rvert_{\mathrm{WO}}.
 $$
 
+## 普通 BTBMS 在原版 iBLP 中的位置
+
+[下界定理 `R5TriLower.final`](Proof/R5TriLowerLimit.lean#L94) 和[上界定理 `R5NewClock.bound`](Proof/R5NewClock.lean#L40) 对同一个 $B$ 无条件证明
+
+$$
+R(030111)<\operatorname{diagonalRank}(R(030111))<R(L)<B\le R(0302).
+$$
+
+$R(X)$ 是原版 iBLP 标准图 $X$ 的严格初段序型。$L$ 有[从 $0302$ 出发的明确下标串](PLACEMENT.md#严格下界的地址)，其秩还满足 $R(L)<R(03011)$。这个比较没有确定 $B$ 与 $R(03011)$ 的次序。
+
+[定位与证书](PLACEMENT.md) 说明怎样用[唯一的无限证书](Proof/R5TriDepthCheck.lean#L171)判断从 $030$ 可达的图 $X$ 是否满足 $B<R(X)$。若 $B<R(030)$，[`optimum`](Proof/R5TriDepthShortest.lean#L130) 给出秩为 $B$ 和 $B+1$ 的两图的最短地址规则。[无条件的 22 步最短地址](Proof/R5TriDepthShortest.lean#L158) 到达的是 $0302$ 的后继图。这里没有给出 $B$ 的具体等秩地址，也没有无条件证明 $B<R(0302)$。
+
 ## 在 Lean 中阅读
 
-只需导入 `R5TRExtraComplete`。下列声明都在同名命名空间内，无需另给数学前提。
+阅读 KP 严格上界只需导入 `R5TRExtraComplete`。下列声明都在同名命名空间内，无需另给数学前提。
 
 | 入口 | 结论 |
 | --- | --- |
@@ -39,4 +51,6 @@ $$
 
 [证明导读](PROOF.md) 解释种子 $0,1$、模型中的程序、末级矛盾及右端理论。[构建说明](BUILD.md) 和[来源清单](SOURCES.md) 供复验时查阅。
 
-本定理给出上界。确定 $B$ 的精确值和证明下界 $\lvert K\rvert_{\mathrm{WO}} < B$ 都需要另外的论证。
+原版 iBLP 的四个入口分别是 [`R5TriLowerLimit`](Proof/R5TriLowerLimit.lean)、[`R5TriDepthShortest`](Proof/R5TriDepthShortest.lean)、[`R5TriUpper`](Proof/R5TriUpper.lean) 和 [`R5NewClock`](Proof/R5NewClock.lean)。[定位导读](PLACEMENT.md) 列出各定理的前提和上游来源。
+
+原版 iBLP 下界只比较具体图的秩与 $B$。确定 $B$ 的精确值和证明 KP 下界 $\lvert K\rvert_{\mathrm{WO}} < B$ 都需要另外的论证。

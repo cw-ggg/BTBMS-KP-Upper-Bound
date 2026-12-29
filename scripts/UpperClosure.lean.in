@@ -38,7 +38,22 @@ def checkSame (a b : ConstantInfo) : IO Unit := do
   | .ctorInfo r, .ctorInfo s => unless r == s do throw <| IO.userError s!"constructor {a.name}"
   | _, _ => pure ()
 
-def collect (env : Environment) (start : Name) (out : IO.FS.Handle) (prev : Decls) : IO Decls := do
+-- 两个上游方程定理各在不同模块按需生成了两次。固定来源和允许换名的
+-- 私有 splitter，比较其余全部语法。两份未经换名的原证明均须重放。
+structure Equation where
+  theoremName : Name
+  selected : Name
+  other : Name
+  splitters : List Name
+
+def equations : List Equation := [
+  ⟨`List.foldl.eq_def, `Init.Data.List.Perm, `Init.Data.List.MinMaxOn,
+    [`List.foldl.match_1.splitter]⟩,
+  ⟨`OmegaY.Canonical.growColumn.eq_def, `OmegaY.Canonical.Locality, `OmegaY.Canonical.Fuel,
+    [`OmegaY.Canonical.growColumn.match_1.splitter, `OmegaY.Canonical.cellAt.match_1.splitter]⟩]
+
+def collect (env : Environment) (start : Name) (out : IO.FS.Handle) (prev : Decls)
+    (other? : Option ConstantInfo := none) : IO Decls := do
   let mut todo := #[start]
   let mut decls := prev
   let mut i := 0
@@ -46,10 +61,15 @@ def collect (env : Environment) (start : Name) (out : IO.FS.Handle) (prev : Decl
     let n := todo[i]!
     i := i + 1
     if decls.contains n then continue
-    let some ci := env.toKernelEnv.find? n | throw <| IO.userError s!"missing {n}"
-    if ci.isUnsafe || ci.isPartial || n == `sorryAx then throw <| IO.userError s!"rejected {n}"
+    let some selected := env.toKernelEnv.find? n | throw <| IO.userError s!"missing {n}"
+    let alternate := n == start && other?.isSome
+    let ci := if alternate then other?.get! else selected
+    if ci.name != n || ci.isUnsafe || ci.isPartial || n == `sorryAx then throw <| IO.userError s!"rejected {n}"
     let some idx := env.getModuleIdxFor? n | throw <| IO.userError s!"no module {n}"
-    let m := env.header.modules[idx.toNat]!.module
+    -- getModuleIdxFor? 可能指向先读入的同名记录。标出此次重放的实际版本。
+    let m := match equations.find? (·.theoremName == n) with
+      | some e => if alternate then e.other else e.selected
+      | none => env.header.modules[idx.toNat]!.module
     let t := ci.type.getUsedConstantsAsSet
     let v := (ci.value? true).map Expr.getUsedConstantsAsSet |>.getD {}
     let mut extra : NameSet := {}
@@ -67,13 +87,29 @@ def collect (env : Environment) (start : Name) (out : IO.FS.Handle) (prev : Decl
     out.putStrLn s!"{start}\t{m}\t{kind ci}\t{n}\t{deps t}\t{deps v}\t{deps extra}"
   return decls
 
-def census (env : Environment) (decls : Decls) : IO Unit := do
+def checkVariant (eqn : Equation) (chosen ci : ConstantInfo) : IO Unit := do
+  unless chosen.isTheorem && ci.isTheorem && chosen.all == ci.all &&
+      chosen.levelParams == ci.levelParams && Expr.equal chosen.type ci.type &&
+      !ci.isUnsafe && !ci.isPartial do
+    throw <| IO.userError s!"alternate theorem mismatch {ci.name}"
+  let proof := ci.value! true
+  let map := eqn.splitters.map fun s => (mkPrivateNameCore eqn.other s, mkPrivateNameCore eqn.selected s)
+  unless map.all (fun (n, _) => proof.getUsedConstantsAsSet.contains n) do
+    throw <| IO.userError s!"missing splitter in {ci.name}"
+  let renamed := proof.replace fun e => match e with
+    | .const n us => (map.lookup n).map fun n' => mkConst n' us
+    | _ => none
+  unless Expr.equal renamed (chosen.value! true) do
+    throw <| IO.userError s!"alternate proof mismatch {ci.name}"
+
+def census (env : Environment) (decls : Decls) : IO (Array ConstantInfo) := do
   let modules ← IO.FS.Handle.mk "modules.tsv" .write
   let excluded ← IO.FS.Handle.mk "excluded.tsv" .write
   let records ← IO.FS.Handle.mk "records.tsv" .write
   let mut matched : NameSet := {}
   let mut seen : NameSet := {}
   let mut duplicates := 0
+  let mut others := #[]
   for imp in env.header.modules, data in env.header.moduleData do
     let m := imp.module
     let mut skipped := 0
@@ -84,20 +120,35 @@ def census (env : Environment) (decls : Decls) : IO Unit := do
         excluded.putStrLn s!"{m}\t{if ci.isUnsafe then "unsafe" else "partial"}\t{ci.name}"
       if ci.isAxiom then axioms := axioms + 1
       if let some chosen := decls[ci.name]? then
-        checkSame chosen ci
-        matched := matched.insert ci.name
-        records.putStrLn s!"{ci.name}\t{m}\tmatch"
+        let eqn? := equations.find? fun e => e.theoremName == ci.name
+        let alt := eqn?.any fun e => e.other == m
+        if let some eqn := eqn? then
+          if alt then
+            checkVariant eqn chosen ci
+            others := others.push ci
+          else if m != eqn.selected || matched.contains ci.name then
+            throw <| IO.userError s!"unexpected equation source {m} {ci.name}"
+        if !alt then
+          checkSame chosen ci
+          matched := matched.insert ci.name
+        records.putStrLn s!"{ci.name}\t{m}\t{if alt then "other" else "match"}"
         if seen.contains ci.name then duplicates := duplicates + 1
         seen := seen.insert ci.name
     modules.putStrLn s!"{m}\t{data.constants.size}\t{skipped}\t{axioms}"
   unless matched.size == decls.size do throw <| IO.userError "incomplete module inventory"
-  IO.println s!"imports={env.header.modules.size} duplicate_records={duplicates}"
+  unless others.size == equations.length &&
+      equations.all (fun e => others.any fun ci => ci.name == e.theoremName) do
+    throw <| IO.userError "incomplete alternate proof inventory"
+  IO.println s!"imports={env.header.modules.size} duplicate_records={duplicates} alternate_proofs={others.size}"
+  return others
 
-def replay (decls : Decls) : IO Environment := do
+def replay (decls : Decls) (label : String) : IO Unit := do
   let base ← mkEmptyEnvironment 0
+  unless base.header.modules.isEmpty do throw <| IO.userError "nonempty replay base"
   -- 内核用一条 quotDecl 同时产生四个名字。先从空环境重建 Eq 与 Quot。
   let mut seed : Decls := {}
-  for n in [`Eq, `Eq.refl, `Quot] do
+  let primitives := if decls.contains `Quot then [`Eq, `Eq.refl, `Quot] else [`Eq, `Eq.refl]
+  for n in primitives do
     let some ci := decls[n]? | throw <| IO.userError s!"missing primitive {n}"
     seed := seed.insert n ci
   let prim ← base.replay seed
@@ -112,20 +163,20 @@ def replay (decls : Decls) : IO Environment := do
     let some result := checked.toKernelEnv.find? n | throw <| IO.userError s!"omitted {n}"
     checkSame ci result
     if ci.hasValue true then values := values + 1
-  IO.println s!"combined kernel replay complete: types={decls.size} values={values} unsafe_or_partial=0"
-  return checked
+  IO.println s!"{label} kernel replay complete: types={decls.size} values={values} unsafe_or_partial=0"
 
 end UpperClosure
 open UpperClosure
 
 def main : IO Unit := do
   initSearchPath (← findSysroot)
-  let env ← importModules #[{module := `R5TRExtraComplete}] {} (level := .private)
-  let some idx := env.getModuleIdx? `R5TRExtraComplete | throw <| IO.userError "missing root module"
+  let env ← importModules #[-- ENTRY_MODULES
+    ] {} (level := .private)
   let graph ← IO.FS.Handle.mk "graph.tsv" .write
   let mut decls : Decls := {}
-  for n in [-- ROOT_NAMES
+  for (n, origin) in [-- ROOT_ORIGINS
     ] do
+    let some idx := env.getModuleIdx? origin | throw <| IO.userError s!"missing root module {origin}"
     let some (.thmInfo th) := env.toKernelEnv.find? n | throw <| IO.userError s!"missing theorem {n}"
     unless th.name == n && env.getModuleIdxFor? n == some idx do
       throw <| IO.userError s!"wrong theorem origin {n}"
@@ -137,5 +188,13 @@ def main : IO Unit := do
   unless ax.length == 3 && [`propext, `Classical.choice, `Quot.sound].all ax.contains do
     throw <| IO.userError s!"unexpected axioms {ax}"
   IO.println s!"axioms={ax}"
-  census env decls
-  let _ ← replay decls
+  unless decls.contains `Quot do throw <| IO.userError "missing primitive Quot"
+  let others ← census env decls
+  let altGraph ← IO.FS.Handle.mk "alternate.tsv" .write
+  for ci in others do
+    let alt ← collect env ci.name altGraph {} (some ci)
+    for (n, info) in alt do
+      if info.isAxiom && !ax.contains n then throw <| IO.userError s!"extra axiom {n}"
+    replay alt s!"alternate {ci.name}"
+  altGraph.flush
+  replay decls "combined"
