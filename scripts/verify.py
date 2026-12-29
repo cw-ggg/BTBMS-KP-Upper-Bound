@@ -19,7 +19,7 @@ OUT = BUILD / 'proof'
 CHECK = BUILD / 'verify'
 REPLAY = BUILD / 'repos/ptopin/Replay.lean'
 UPSTREAM = BUILD / "upstream"
-ENTRIES = ('R5TRExtraComplete', 'R5TriLowerLimit', 'R5TriUpper', 'R5TriDepthShortest', 'R5NewClock', 'R5NewLocated', 'R5NewPositionGraph', 'R5NewClockComplete')
+ENTRIES = ('R5TRExtraComplete', 'R5TriLowerLimit', 'R5TriUpper', 'R5TriDepthShortest', 'R5NewClock', 'R5NewLocated', 'R5NewPositionGraph', 'R5NewClockComplete', 'R5AddressFinite')
 # Check the defining module as well as the theorem name. Two depth theorems
 # are imported by the entry module, not defined in it.
 ROOTS = {
@@ -46,6 +46,31 @@ ROOTS = {
     **{'R5NewClock.' + n: 'R5NewClockComplete' for n in
        ('tree_minima', 'first_support', 'first_cut', 'strict_upper', 'ordinary_strict')},
     **{'R5NewClock.' + n: 'R5NewClockReflection' for n in ('alignment', 'good', 'no_obstruction')},
+    'R5Address.one': 'R5AddressLength',
+    'R5Address.full': 'R5AddressLength',
+    'R5Address.next_width': 'R5AddressLength',
+    'R5Address.follows': 'R5AddressLength',
+    'R5Address.finite': 'R5AddressSearch',
+    'R5Address.finish': 'R5AddressSearch',
+    'R5Address.strict_test': 'R5AddressSearch',
+    'R5Address.ones': 'R5AddressTail',
+    'R5Address.tail': 'R5AddressTail',
+    'R5Address.final_row': 'R5AddressTail',
+    'R5Address.share': 'R5AddressCarry',
+    'R5Address.last': 'R5AddressCarry',
+    'R5Address.carry': 'R5AddressCarry',
+    'R5Address.decrease': 'R5AddressBound',
+    'R5Address.count': 'R5AddressBound',
+    'R5Address.batch_spec': 'R5AddressRun',
+    'R5Address.runs': 'R5AddressRun',
+    'R5Address.computes': 'R5AddressRun',
+    'R5Address.upgrade_spec': 'R5AddressTotal',
+    'R5Address.limit': 'R5AddressTotal',
+    'R5Address.shortest': 'R5AddressTotal',
+    'R5Address.actual': 'R5AddressTotal',
+    'R5Address.iteration': 'R5AddressFinite',
+    'R5Address.series': 'R5AddressFinite',
+    'R5Address.example_Q': 'R5AddressFinite',
 }
 STRICT = ["-j2", "-DElab.async=false", "-DwarningAsError=true"]
 
@@ -300,7 +325,7 @@ def audit(lean, env, modules):
             f'runtime {m} {n}' for m, n in EXPECTED):
         raise SystemExit(f'Unexpected runtime implementations, see {log}')
     for name in ROOTS:
-        axioms = 'propext, Quot.sound' if name == 'R5TriLower.by_Q' else 'propext, Classical.choice, Quot.sound'
+        axioms = 'propext, Quot.sound' if name in ('R5TriLower.by_Q', 'R5Address.example_Q') else 'propext, Classical.choice, Quot.sound'
         expected = f"'{name}' depends on axioms: [{axioms}]"
         if lines.count(expected) != 1:
             raise SystemExit(f'Unexpected axioms for {name}, see {log}')
@@ -358,8 +383,8 @@ def main():
     if subprocess.check_output([lean, '--short-version'], text=True).strip() != '4.33.1' or lock['lean'] != '4.33.1':
         parser.error('Lean 4.33.1 required')
     files, manifest = sources()
-    if len(files) != 1938 or sum(n.startswith('R5') for n in files) != 1678:
-        parser.error('Expected 1678 R5 modules and 260 bridge modules')
+    if len(files) != 1946 or sum(n.startswith('R5') for n in files) != 1686:
+        parser.error('Expected 1686 R5 modules and 260 bridge modules')
     if len(lock['modules']) != 5021:
         parser.error('Expected 5021 upstream modules')
     env = environment(files, lock)

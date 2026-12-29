@@ -1,6 +1,6 @@
 # 证明源码与上游构建
 
-[KP 严格上界](Proof/R5TRExtraComplete.lean)沿用原来的 916 个模块。原版 iBLP 定位的七个入口为[下界图](Proof/R5TriLowerLimit.lean)、[嵌套图](Proof/R5NewPositionGraph.lean)、[证书与最短地址](Proof/R5TriDepthShortest.lean)、[最短性](Proof/R5NewLocated.lean)、[站位条件](Proof/R5TriUpper.lean)、[逐程序比较](Proof/R5NewClock.lean)与[全域严格上界](Proof/R5NewClockComplete.lean)。从这八个入口沿直接导入递归取得 1938 个本地模块，含 1678 个 `R5` 模块和 260 个桥接模块。目录 `Proof/` 是源码根，模块名不带 `Proof.` 前缀。[PROOF.sha256](PROOF.sha256) 逐文件记录原始字节的 SHA-256。
+[KP 严格上界](Proof/R5TRExtraComplete.lean)沿用原来的 916 个模块。原版 iBLP 定位的八个入口为[下界图](Proof/R5TriLowerLimit.lean)、[嵌套图](Proof/R5NewPositionGraph.lean)、[证书与最短地址](Proof/R5TriDepthShortest.lean)、[最短性](Proof/R5NewLocated.lean)、[站位条件](Proof/R5TriUpper.lean)、[逐程序比较](Proof/R5NewClock.lean)、[全域严格上界](Proof/R5NewClockComplete.lean)与[有限后继的最短地址](Proof/R5AddressFinite.lean)。从这九个入口沿直接导入递归取得 1946 个本地模块，含 1686 个 `R5` 模块和 260 个桥接模块。目录 `Proof/` 是源码根，模块名不带 `Proof.` 前缀。[PROOF.sha256](PROOF.sha256) 逐文件记录原始字节的 SHA-256。
 
 ## 固定输入
 

@@ -155,6 +155,29 @@
 
 [`native`](Proof/R5NewLocated.lean#L94) 直接用原版关系 `priorTo` 表述两张图的秩。记它们为 <i>X</i>,<i>Y</i>，其中 <i>R</i>(<i>X</i>) = <i>B</i>、<i>R</i>(<i>Y</i>) = <i>B</i> + 1，则 <i>Y</i>&#91;0&#93; = <i>X</i>。[`optimum`](Proof/R5NewLocated.lean#L73) 的最短性比较从所有种子出发的全部地址。[`at_Q`](Proof/R5NewLocated.lean#L108) 还证明从 <i>Q</i> 到 <i>X</i> 有唯一最长稳定前缀，它也是最短路径之一。具体路径尚未算出。
 
+## 后继地址的有限算法
+
+设 <i>Z</i> 是从 <i>D</i> = `030` 可达的图。给定从 <i>Z</i> 出发、以 <i>X</i> 为终点并通过 `Star.certificate` 的非空地址，把它写成 <i>u</i> 后接一个下标 <i>k</i>。记沿 <i>u</i> 到达的图为 <i>A</i>。以下计算只涉及图和自然数，不需要查询无限证书。
+
+1. 若 <i>A</i> 的末行枢轴为 0，则 <i>k</i> 必为 0。删去这个 0 就得到所求串 <i>u</i>。
+2. 否则保留 <i>u</i>，把 <i>k</i> 改为 <i>k</i> + 1。只有一种例外。若 <i>k</i> = 1 且 <i>A</i> 的第 1、2 项相同，就改成 3。[`next_width` 与 `follows`](Proof/R5AddressLength.lean#L62-L84) 证明这总是首个秩严格超过原目标的子项。
+3. 取下标 0 删行，直到只比 <i>X</i> 多一行。再连续取下标 1，遇到末行枢轴为 0 就停。所得图是 [<i>X</i> 后添一行](Proof/R5AddressTail.lean#L60-L65)，新行的周期是 1，点列为 (0, ∣<i>X</i>∣ + 1)。这里 ∣<i>X</i>∣ 是行数。
+
+[`carry`](Proof/R5AddressCarry.lean#L81-L85) 给出上述串形。[`upgrade_spec`](Proof/R5AddressTotal.lean#L12-L17) 证明终点的秩恰为 <i>R</i>(<i>X</i>) + 1，新串通过同一检验，且在所有从 <i>Z</i> 到该秩的路径中最短。
+
+**为什么能算出末尾有几个 1。** 第 3 步开始连续取 1 时设图有 <i>N</i> 行。在枢轴归零之前，每步都只改动末行，且[秩严格下降](Proof/R5AddressBound.lean#L31-L48)。末行的周期至多为 <i>N</i>，点列是从 0 至 <i>N</i> 中选出的严格递增序列。给定不变的前缀后，周期与点集就能唯一确定可达图。由此末尾 1 的个数[严格小于](Proof/R5AddressBound.lean#L67-L68) (<i>N</i> + 1) · 2<sup><i>N</i> + 1</sup>。[`batch`](Proof/R5AddressRun.lean#L11-L18) 分两段递归，在枢轴为 0 时立即返回。[`runs`](Proof/R5AddressRun.lean#L48-L59) 证明递归深度取 2(<i>N</i> + 1) 就足够。
+
+**全部有限后继。** 设 <i>u</i> 为从 <i>D</i> 出发、逼近普通 BTBMS 全序型的最长稳定串。以 <i>u</i> 为初值运行 [`iterate`](Proof/R5AddressFinite.lean#L11-L15)，第 <i>n</i> 次的结果记为 <i>v</i><sub><i>n</i></sub>。由 [`series`](Proof/R5AddressFinite.lean#L44-L49)，从 `Limit` 起，地址 `030` 接 <i>v</i><sub><i>n</i></sub> 恰到达秩为 <i>B</i> + <i>n</i> 的图，且 3 + ∣<i>v</i><sub><i>n</i></sub>∣ 是所有首下标和所有路径中的最短步数。起始串 <i>u</i> 仍由上节的稳定性条件指定。
+
+**实例。** 以 `0302` 为目标，地址相对于 <i>D</i> 只有一个下标 2。下列代码返回 `3`、两个 `0` 和十六个 `1`。这一输出已由 [`example_Q`](Proof/R5AddressFinite.lean#L71) 在 Lean 中证明。
+
+```lean
+import R5AddressFinite
+open IBLP R5Address
+
+#eval upgrade D [2]
+```
+
 ## 普通全域的上界
 
 取 σ 为理论 <i>S</i> 的可证良序谱上确界。[`transfer`](Proof/R5NewClockTransfer.lean#L24) 把 <i>S</i> 对任一固定程序的良序证明转到 `Tagged.T 1`，程序保持不变。这里要在给定模型里选工作域，解出同一组递归方程，并把极小元结论传回环境模型。对应的入口有 [`R5NewClockSolve`](Proof/R5NewClockSolve.lean) 和 [`R5NewClockTransfer`](Proof/R5NewClockTransfer.lean)。
