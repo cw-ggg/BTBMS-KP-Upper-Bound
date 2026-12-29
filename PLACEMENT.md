@@ -1,10 +1,10 @@
 # 普通 BTBMS 在原版 iBLP 中的位置
 
-[**`R5TriLower.final`**](Proof/R5TriLowerLimit.lean#L94) 给出一个有明确生成地址的图 $`L`$。合并 [`R5NewClock.bound`](Proof/R5NewClock.lean#L40) 得到
+[**`R5TriLower.final`**](Proof/R5TriLowerLimit.lean#L94) 给出一个有明确生成地址的图 $`L`$。合并 [嵌套图的秩界](Proof/R5NewPositionGraph.lean#L111) 和 [`R5NewClock.bound`](Proof/R5NewClock.lean#L40) 得到
 
 ```math
-R(030111)<\operatorname{diagonalRank}(R(030111))<R(L)<B\le R(0302),
-\qquad R(L)<R(03011).
+R(030111)<\operatorname{diagonalRank}(R(030111))<R(L)<R(N)<B\le R(0302),
+\qquad R(N)<R(03011).
 ```
 
 这里 $`B`$ 是[普通 BTBMS 全部标准有限式](Proof/R5AdmissibleDomainOrder.lean#L9-L19)的序型，不计形式顶元，也不按生成历史重复计数。$`\rho_B(x)`$ 是严格小于 $`x`$ 的标准式所成的序型。原版 iBLP 取 $`D=030`$，$`Q=0302`$，$`H=0303`$。对从 $`D`$ 可达的图 $`X`$，$`R(X)`$ 是严格小于 $`X`$ 的标准图所成的序型。
@@ -14,7 +14,7 @@ R(030111)<\operatorname{diagonalRank}(R(030111))<R(L)<B\le R(0302),
 | [`R5TriLower.by_Q`](Proof/R5TriLowerLimit.lean#L28) 和 [`final`](Proof/R5TriLowerLimit.lean#L94) | 无条件核对从 $`Q`$ 到 $`L`$ 的路径，证明上面的严格下界 |
 | [`R5NewClock.ordinary`](Proof/R5NewClock.lean#L37) | 无条件证明 $`B\le\sigma\le R(Q)`$ |
 | [`R5TriDepth.certificate`](Proof/R5TriDepthCheck.lean#L171) 和 [`check_bit`](Proof/R5TriDepthCheck.lean#L195) | 无条件证明无限证书存在且唯一。给定证书即可查表判断 $`B<R(X)`$ 是否成立 |
-| [`R5TriDepth.optimum`](Proof/R5TriDepthShortest.lean#L130) | 在 $`B<R(D)`$ 下，给出从 `Limit` 到秩为 $`B`$ 和 $`B+1`$ 的两图的最短地址规则 |
+| [`R5NewLocated.optimum`](Proof/R5NewLocated.lean#L73) | 无条件给出从 `Limit` 到秩为 $`B`$ 和 $`B+1`$ 的两图的最短地址规则 |
 | [`R5TriDepth.plus_optimal`](Proof/R5TriDepthShortest.lean#L158) | 无条件证明 $`Q`$ 的后继图有一条 22 步最短地址 |
 | [`R5TriUpper.location`](Proof/R5TriUpper.lean#L57) 和 [`child`](Proof/R5TriUpper.lean#L65) | 对同一良序呈示给出序型比较和站数条件后，得到 $`Q`$ 下方的严格上界 |
 
@@ -51,6 +51,20 @@ R(S_i)<h_{9+6i}<\Theta,\qquad R(L)=\sup_i R(S_{i+2})\le\Theta.
 ```
 
 取上确界只得到弱号。[`R5KGraphCeiling.strict`](Proof/R5KGraphCeilingTop.lean#L80) 在 `graph.a` 之前另找一个秩至少为 $`\Theta`$ 的名字，给出 $`\Theta<A`$。[`ordinary`](Proof/R5KBandsIterateGlobal.lean#L36) 进一步证明去掉末名后的整个名字序的序型严格小于 $`\rho_B(\mathrm{tip})`$。
+
+## 再往上的两张图
+
+把下标串连写，$`1^j`$ 表示连续 $`j`$ 个下标 $`1`$。令
+
+```math
+w=\mathtt{030112000}\,1^{10}\,\mathtt{2003001212121202002000},\quad M=w1^{12},\quad N=w1^{11}.
+```
+
+[`word` 与 `word'`](Proof/R5NewPositionGraph.lean#L19-L24) 核对这两个地址。名称 `lineLimit` 指 $`M`$，`nested` 指 $`N`$。在 $`N`$ 的基本列中，每一项都把前一层嵌入新的有限图。[`actual`、`cofinal` 与 `strict`](Proof/R5NewPositionGraph.lean#L40-L72) 核验实际展开、共尾性和严格递增性。[`result`](Proof/R5NewPositionGraph.lean#L111) 证明
+
+```math
+R(L)<R(M)<R(N)<B,\qquad R(N)<R(03011).
+```
 
 ## 唯一的无限证书
 
@@ -103,7 +117,7 @@ R(Y)=\tau_i+1,\qquad R(Y[0])=\tau_i.
 
 从同一起点到同一目标，每个下标计一步。[`strict_test` 和 `common_test`](Proof/R5TriDepthShortest.lean#L19-L50) 证明两种路径都通过上游的[有限最短路检验](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/dependencies/IBLPShift/StarShortest.lean#L45-L51)。检验要求在每个非零下标 $`n`$ 处，下标 $`n-1`$ 的孩子是最终目标的真前缀。这个充分条件能核查给定路径的最短性，不能单凭它确定目标的序数秩。
 
-**假设 $`B<R(030)`$。** 从 $`D`$ 出发，令 $`u`$ 为最长稳定串，$`v`$ 为第 $`b`$ 行的严格后继串。[`optimum`](Proof/R5TriDepthShortest.lean#L130-L135) 给出
+由 [`below_D`](Proof/R5NewLocated.lean#L36) 得到 $`B<R(030)`$。 从 $`D`$ 出发，令 $`u`$ 为最长稳定串，$`v`$ 为第 $`b`$ 行的严格后继串。[`optimum`](Proof/R5TriDepthShortest.lean#L130-L135) 给出
 
 ```math
 R(D[u])=B,\qquad R(D[v])=B+1,\qquad \lvert u\rvert\le\lvert v\rvert+1.
@@ -120,11 +134,15 @@ H[000]=Q,\qquad H[00\,1^{16}]=Q^+,\qquad Q^+[0]=Q,
 
 [`plus_optimal`](Proof/R5TriDepthShortest.lean#L158-L159) 证明 $`\mathtt{030300}\,1^{16}`$ 从 `Limit` 出发达到 $`Q^+`$，任何地址都至少用 22 步。由 $`B\le R(Q)`$ 得 $`B<R(Q^+)`$，见 [`tests`](Proof/R5TriDepthHigh.lean#L49-L57)。
 
+[`native`](Proof/R5NewLocated.lean#L94) 直接用原版关系 `priorTo` 表述两张图的秩。记它们为 $`X,Y`$，其中 $`R(X)=B`$、$`R(Y)=B+1`$，则 $`Y[0]=X`$。[`optimum`](Proof/R5NewLocated.lean#L73) 的最短性比较从所有种子出发的全部地址。[`at_Q`](Proof/R5NewLocated.lean#L108) 还证明从 $`Q`$ 到 $`X`$ 有唯一最长稳定前缀，它也是最短路径之一。具体路径尚未算出。
+
 ## 普通全域的上界
 
 取 $`\sigma`$ 为理论 $`S`$ 的可证良序谱上确界。[`transfer`](Proof/R5NewClockTransfer.lean#L24) 把 $`S`$ 对任一固定程序的良序证明转到 `Tagged.T 1`，程序保持不变。这里要在给定模型里选工作域，解出同一组递归方程，并把极小元结论传回环境模型。对应的入口有 [`R5NewClockSolve`](Proof/R5NewClockSolve.lean) 和 [`R5NewClockTransfer`](Proof/R5NewClockTransfer.lean)。
 
 对每个固定程序，[`strict`](Proof/R5NewClock.lean#L17) 给出严格界，[`station`](Proof/R5NewClock.lean#L20) 进一步将它放在某个备用站数对应的图之下。由 [`each_seed`](Proof/R5NewClock.lean#L25) 得到每个普通种子初段的这一结论。站数可以随程序变化，所以取上确界只得到 [`spectrum`](Proof/R5NewClock.lean#L34) 的 $`\sigma\le R(Q)`$。再用 [`ordinary`](Proof/R5NewClock.lean#L37) 得到 $`B\le\sigma\le R(Q)`$。
+
+[`corridor`](Proof/R5NewLocated.lean#L193) 给出从 $`Q`$ 到 $`X`$、从 $`X`$ 到 $`L`$ 以及从 $`Q^+`$ 到 $`Y`$ 的真实路径。$`X=Q`$ 和 $`Y=Q^+`$ 均等价于 $`B=R(Q)`$。从 $`Q`$ 可达 $`Y`$ 当且仅当 $`B<R(Q)`$。
 
 ## 在 0302 下定位的条件
 

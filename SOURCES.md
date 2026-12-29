@@ -1,6 +1,6 @@
 # 证明源码与上游构建
 
-[KP 严格上界](Proof/R5TRExtraComplete.lean)沿用原来的 916 个模块。加入[下界图](Proof/R5TriLowerLimit.lean)、[证书与最短地址](Proof/R5TriDepthShortest.lean)、[站位条件](Proof/R5TriUpper.lean)和[全域非严格上界](Proof/R5NewClock.lean)后，沿直接导入递归取得 1830 个本地模块，含 1570 个 `R5` 模块和 260 个桥接模块。目录 `Proof/` 是源码根，模块名不带 `Proof.` 前缀。[PROOF.sha256](PROOF.sha256) 逐文件记录原始字节的 SHA-256。
+[KP 严格上界](Proof/R5TRExtraComplete.lean)沿用原来的 916 个模块。加入[下界图](Proof/R5TriLowerLimit.lean)、[证书与最短地址](Proof/R5TriDepthShortest.lean)、[站位条件](Proof/R5TriUpper.lean)和[全域非严格上界](Proof/R5NewClock.lean)，再合并[嵌套图](Proof/R5NewPositionGraph.lean)及[最短性](Proof/R5NewLocated.lean)后，沿直接导入递归取得 1837 个本地模块，含 1577 个 `R5` 模块和 260 个桥接模块。目录 `Proof/` 是源码根，模块名不带 `Proof.` 前缀。[PROOF.sha256](PROOF.sha256) 逐文件记录原始字节的 SHA-256。
 
 ## 固定输入
 

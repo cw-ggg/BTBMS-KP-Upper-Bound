@@ -19,7 +19,7 @@ OUT = BUILD / 'proof'
 CHECK = BUILD / 'verify'
 REPLAY = BUILD / 'repos/ptopin/Replay.lean'
 UPSTREAM = BUILD / "upstream"
-ENTRIES = ('R5TRExtraComplete', 'R5TriLowerLimit', 'R5TriUpper', 'R5TriDepthShortest', 'R5NewClock')
+ENTRIES = ('R5TRExtraComplete', 'R5TriLowerLimit', 'R5TriUpper', 'R5TriDepthShortest', 'R5NewClock', 'R5NewLocated', 'R5NewPositionGraph')
 # Check the defining module as well as the theorem name. Two depth theorems
 # are imported by the entry module, not defined in it.
 ROOTS = {
@@ -40,6 +40,9 @@ ROOTS = {
     'R5NewClock.transfer': 'R5NewClockTransfer',
     'R5NewClock.minimum': 'R5NewClockTransfer',
     'R5NewClock.prevent': 'R5NewClockTransfer',
+    **{'R5NewLocated.' + n: 'R5NewLocated' for n in
+       ('bounds', 'optimum', 'at_Q', 'native', 'corridor', 'plus_optimal', 'joint')},
+    'OrdinalBridge.TbmsLower.Higher.Multi.R5NewPosition.result': 'R5NewPositionGraph',
 }
 STRICT = ["-j2", "-DElab.async=false", "-DwarningAsError=true"]
 
@@ -345,8 +348,8 @@ def main():
     if subprocess.check_output([lean, '--short-version'], text=True).strip() != '4.33.1' or lock['lean'] != '4.33.1':
         parser.error('Lean 4.33.1 required')
     files, manifest = sources()
-    if len(files) != 1830 or sum(n.startswith('R5') for n in files) != 1570:
-        parser.error('Expected 1570 R5 modules and 260 bridge modules')
+    if len(files) != 1837 or sum(n.startswith('R5') for n in files) != 1577:
+        parser.error('Expected 1577 R5 modules and 260 bridge modules')
     if len(lock['modules']) != 5021:
         parser.error('Expected 5021 upstream modules')
     env = environment(files, lock)
