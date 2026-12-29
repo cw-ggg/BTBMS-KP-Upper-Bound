@@ -19,7 +19,7 @@ OUT = BUILD / 'proof'
 CHECK = BUILD / 'verify'
 REPLAY = BUILD / 'repos/ptopin/Replay.lean'
 UPSTREAM = BUILD / "upstream"
-ENTRIES = ('R5TRExtraComplete', 'R5TriLowerLimit', 'R5TriUpper', 'R5TriDepthShortest', 'R5NewClock', 'R5NewLocated', 'R5NewPositionGraph')
+ENTRIES = ('R5TRExtraComplete', 'R5TriLowerLimit', 'R5TriUpper', 'R5TriDepthShortest', 'R5NewClock', 'R5NewLocated', 'R5NewPositionGraph', 'R5NewClockComplete')
 # Check the defining module as well as the theorem name. Two depth theorems
 # are imported by the entry module, not defined in it.
 ROOTS = {
@@ -43,6 +43,9 @@ ROOTS = {
     **{'R5NewLocated.' + n: 'R5NewLocated' for n in
        ('bounds', 'optimum', 'at_Q', 'native', 'corridor', 'plus_optimal', 'joint')},
     'OrdinalBridge.TbmsLower.Higher.Multi.R5NewPosition.result': 'R5NewPositionGraph',
+    **{'R5NewClock.' + n: 'R5NewClockComplete' for n in
+       ('tree_minima', 'first_support', 'first_cut', 'strict_upper', 'ordinary_strict')},
+    **{'R5NewClock.' + n: 'R5NewClockReflection' for n in ('alignment', 'good', 'no_obstruction')},
 }
 STRICT = ["-j2", "-DElab.async=false", "-DwarningAsError=true"]
 
@@ -111,6 +114,13 @@ HELPERS = {
     'R4HistorySeed': ['QB.History.Phys.follow'],
     'R4LogicPure': ['R4Logic.PureProof.project'],
     'WordPrice': ['WordPrice.cursor'],
+    'R5NewLogicSearch': ['R5NewLogic.Search.tree', 'R5NewLogic.Form.holds'],
+    'R5NewSyntaxCore': ['R5NewSyntax.Term.eval', 'R5NewSyntax.Sentence.holds'],
+    'R5NewSyntaxChart': ['R5NewSyntax.lowCode', 'R5NewSyntax.gateCode'],
+    'R5NewGraph': ['R5NewGraph.dual', 'R5NewGraph.value', 'R5NewGraph.compile'],
+    'R5NewSyntaxBind': ['R5NewSyntax.FO.blockBody', 'R5NewSyntax.Term.up'],
+    'R5NewSyntaxNumbers': ['R5NewSyntax.FO.numeric', 'R5NewSyntax.FO.width'],
+    'R5NewSyntaxEnum': ['R5NewSyntax.FO.walkGate', 'R5NewSyntax.FO.walkLow'],
 }
 EXPECTED = [(m, n + '._unsafe_rec') for m, names in HELPERS.items() for n in names]
 
@@ -348,8 +358,8 @@ def main():
     if subprocess.check_output([lean, '--short-version'], text=True).strip() != '4.33.1' or lock['lean'] != '4.33.1':
         parser.error('Lean 4.33.1 required')
     files, manifest = sources()
-    if len(files) != 1837 or sum(n.startswith('R5') for n in files) != 1577:
-        parser.error('Expected 1577 R5 modules and 260 bridge modules')
+    if len(files) != 1938 or sum(n.startswith('R5') for n in files) != 1678:
+        parser.error('Expected 1678 R5 modules and 260 bridge modules')
     if len(lock['modules']) != 5021:
         parser.error('Expected 5021 upstream modules')
     env = environment(files, lock)

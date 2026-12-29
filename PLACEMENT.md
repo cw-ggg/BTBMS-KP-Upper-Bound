@@ -1,26 +1,20 @@
 # 普通 BTBMS 在原版 iBLP 中的位置
 
-[**`R5TriLower.final`**](Proof/R5TriLowerLimit.lean#L94) 给出一个有明确生成地址的图 <i>L</i>。合并 [嵌套图的秩界](Proof/R5NewPositionGraph.lean#L111) 和 [`R5NewClock.bound`](Proof/R5NewClock.lean#L40) 得到
+这里 <i>B</i> 是[普通 BTBMS 全部标准有限式](Proof/R5AdmissibleDomainOrder.lean#L9-L19)的序型，不计形式顶元，也不按生成历史重复计数。ρ<sub><i>B</i></sub>(<i>x</i>) 是严格小于 <i>x</i> 的标准式所成的序型。原版 iBLP 取 <i>D</i> = 030，<i>Q</i> = 0302，<i>H</i> = 0303。对从 <i>D</i> 可达的图 <i>X</i>，<i>R</i>(<i>X</i>) 是严格小于 <i>X</i> 的标准图所成的序型。
+
+记 <i>J</i> = 030111，δ 为 [`diagonalRank`](Proof/OrdinalBridge/CellRanks.lean#L101-L103)，σ 为[三类理论 <i>S</i>](Proof/R5AdmissibleDomainTheory.lean#L12-L24) 的可证良序范数。把[图 <i>L</i> 的下界](Proof/R5TriLowerLimit.lean#L94)、[嵌套图的秩界](Proof/R5NewPositionGraph.lean#L111)和[全域严格上界](Proof/R5NewClockComplete.lean#L25-L28)合起来，得到
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="equations/placement-01-dark.svg">
-    <img alt="R(030111) &lt; diagonalRank(R(030111)) &lt; R(L) &lt; R(N) &lt; B ≤ R(0302), R(N) &lt; R(03011)." src="equations/placement-01-light.svg">
+    <img alt="R(J) &lt; δ(R(J)) &lt; R(L) &lt; R(N) &lt; B ≤ σ &lt; R(Q)，且 R(N) &lt; R(03011)。" src="equations/placement-01-light.svg">
   </picture>
 </p>
 
-这里 <i>B</i> 是[普通 BTBMS 全部标准有限式](Proof/R5AdmissibleDomainOrder.lean#L9-L19)的序型，不计形式顶元，也不按生成历史重复计数。ρ<sub><i>B</i></sub>(<i>x</i>) 是严格小于 <i>x</i> 的标准式所成的序型。原版 iBLP 取 <i>D</i> = 030，<i>Q</i> = 0302，<i>H</i> = 0303。对从 <i>D</i> 可达的图 <i>X</i>，<i>R</i>(<i>X</i>) 是严格小于 <i>X</i> 的标准图所成的序型。
-
-| Lean 入口 | 结论与假设 |
-| --- | --- |
-| [`R5TriLower.by_Q`](Proof/R5TriLowerLimit.lean#L28) 和 [`final`](Proof/R5TriLowerLimit.lean#L94) | 无条件核对从 <i>Q</i> 到 <i>L</i> 的路径，证明上面的严格下界 |
-| [`R5NewClock.ordinary`](Proof/R5NewClock.lean#L37) | 无条件证明 <i>B</i> ≤ σ ≤ <i>R</i>(<i>Q</i>) |
-| [`R5TriDepth.certificate`](Proof/R5TriDepthCheck.lean#L171) 和 [`check_bit`](Proof/R5TriDepthCheck.lean#L195) | 无条件证明无限证书存在且唯一。给定证书即可查表判断 <i>B</i> &lt; <i>R</i>(<i>X</i>) 是否成立 |
-| [`R5NewLocated.optimum`](Proof/R5NewLocated.lean#L73) | 无条件给出从 `Limit` 到秩为 <i>B</i> 和 <i>B</i> + 1 的两图的最短地址规则 |
-| [`R5TriDepth.plus_optimal`](Proof/R5TriDepthShortest.lean#L158) | 无条件证明 <i>Q</i> 的后继图有一条 22 步最短地址 |
-| [`R5TriUpper.location`](Proof/R5TriUpper.lean#L57) 和 [`child`](Proof/R5TriUpper.lean#L65) | 对同一良序呈示给出序型比较和站数条件后，得到 <i>Q</i> 下方的严格上界 |
-
-下界没有确定 <i>B</i> 与 <i>R</i>(03011) 的次序。[KP 上界主定理](Proof/R5TRExtraComplete.lean#L54)的右端是集合论理论的可证良序范数。这里没有无条件的 Lean 结论 <i>B</i> &lt; <i>R</i>(<i>Q</i>)，也没有证明另一项 KP 下界 ∣KP<sub>ω</sub> + ∃ω<sub>1</sub>∣<sub>WO</sub> &lt; <i>B</i>。
+- [`by_Q`](Proof/R5TriLowerLimit.lean#L28) 核实从 <i>Q</i> 到 <i>L</i> 的生成路径。[更高的图](#再往上的两张图)也有明确地址。
+- [`certificate`](Proof/R5TriDepthCheck.lean#L171) 和 [`check_bit`](Proof/R5TriDepthCheck.lean#L195) 给出唯一的无限证书。给定证书即可查询 <i>B</i> &lt; <i>R</i>(<i>X</i>) 是否成立。
+- [`optimum`](Proof/R5NewLocated.lean#L73) 给出从 `Limit` 到秩为 <i>B</i> 和 <i>B</i> + 1 的两图的最短地址规则。[`plus_optimal`](Proof/R5TriDepthShortest.lean#L158) 证明 <i>Q</i> 的后继图有一条 22 步最短地址。
+- [`first_support`](Proof/R5NewClockComplete.lean#L23) 和 [`first_cut`](Proof/R5NewClockComplete.lean#L31) 用同一个有限反驳下标为整棵受检树确定 <i>Q</i> 下方的严格界。
 
 ## 严格下界的地址
 
@@ -167,11 +161,37 @@
 
 对每个固定程序，[`strict`](Proof/R5NewClock.lean#L17) 给出严格界，[`station`](Proof/R5NewClock.lean#L20) 进一步将它放在某个备用站数对应的图之下。由 [`each_seed`](Proof/R5NewClock.lean#L25) 得到每个普通种子初段的这一结论。站数可以随程序变化，所以取上确界只得到 [`spectrum`](Proof/R5NewClock.lean#L34) 的 σ ≤ <i>R</i>(<i>Q</i>)。再用 [`ordinary`](Proof/R5NewClock.lean#L37) 得到 <i>B</i> ≤ σ ≤ <i>R</i>(<i>Q</i>)。
 
-[`corridor`](Proof/R5NewLocated.lean#L193) 给出从 <i>Q</i> 到 <i>X</i>、从 <i>X</i> 到 <i>L</i> 以及从 <i>Q</i><sup>+</sup> 到 <i>Y</i> 的真实路径。<i>X</i> = <i>Q</i> 和 <i>Y</i> = <i>Q</i><sup>+</sup> 均等价于 <i>B</i> = <i>R</i>(<i>Q</i>)。从 <i>Q</i> 可达 <i>Y</i> 当且仅当 <i>B</i> &lt; <i>R</i>(<i>Q</i>)。
+### 同一棵树的有限反驳
 
-## 在 0302 下定位的条件
+对所有证明头使用[同一个受检树程序](Proof/R5NewStationTree.lean#L19-L28)。它的 Kleene–Brouwer 序型[恰为 σ + 1](Proof/R5KTruthUpperRoot.lean#L98)。现在需要对整棵树取得一个共同的界。
 
-**从证书出发。** [`interior`](Proof/R5TriDepthHigh.lean#L60-L63) 要求第 <i>i</i> 行尚未删去 <i>Q</i>，即 τ<sub><i>i</i></sub> &lt; <i>R</i>(<i>Q</i>)，这时后继串非空。上游的 [`Joint.pi2_ca 0`](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/ZThree/Equality.lean#L23-L26) 给出 ∣<i>T</i><sub>1</sub>∣<sub>WO</sub> = <i>R</i>(<i>Q</i>)，其中 <i>T</i><sub>1</sub> 为 `Tagged.T 1`。[`joint`](Proof/R5TriDepthHigh.lean#L76-L82) 另取 σ &lt; ∣<i>T</i><sub>1</sub>∣<sub>WO</sub> 为前提。它给出两串 <i>u</i><sub><i>Q</i></sub>,<i>v</i><sub><i>Q</i></sub>，分别从 <i>Q</i> 到达秩 <i>B</i> + 1 与 σ + 1 的图，并给出后者到前者的路径。两串相同当且仅当 <i>B</i> = σ。上游等式本身没有比较 <i>S</i> 与 <i>T</i><sub>1</sub> 的范数。
+1. [`alignment`](Proof/R5NewClockReflection.lean#L13) 在同一个截断上核对证明所需的各个矩阵。[`accepts` 和 `reject_run`](Proof/R5NewClockJoin.lean#L47-L76) 排除通过检验的证明头携带下降轨迹的可能。这里允许模型内非标准的证明头、程序号和计算步数。[`good`](Proof/R5NewClockReflection.lean#L21) 适用于每个满足 `Numeric` 与 `LevelCA M 1` 的模型。
+2. [`tree_min`](Proof/R5NewStationTree.lean#L70) 把这一结论转成[原树的极小元性质](Proof/R5NewClockComplete.lean#L19)。[`decodes` 与 `fits`](Proof/R5NewSyntaxBound.lean#L10-L12) 分别给出关系语法的解码和有限片段的解释。由此，[反驳搜索](Proof/R5NewLogicBound.lean#L85-L95) 必有首个成功下标 <i>i</i>，在 Lean 中记为 [`first`](Proof/R5NewClockComplete.lean#L21)。
+3. 记 <i>G</i><sub><i>d</i></sub> 为备用站数至少为 <i>d</i> 的位置中秩最小的图。[`ceiling`](Proof/R5NewLogicBound.lean#L51) 给出 σ + 1 ≤ <i>R</i>(<i>G</i><sub><i>i</i></sub>) + 1。消去后继，再利用站数增加时秩严格递增，[`one_more`](Proof/R5NewLogicBound.lean#L64-L72) 得到
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="equations/placement-14-dark.svg">
+    <img alt="B ≤ σ ≤ R(G_i) &lt; R(G_(i+1)) ≤ R(Q[i+2]) &lt; R(Q)." src="equations/placement-14-light.svg">
+  </picture>
+</p>
+
+[`first_support`](Proof/R5NewClockComplete.lean#L23) 给出[反驳下标的最小性及两站的秩界](Proof/R5NewClockTarget.lean#L25-L28)。两站之间的严格号来自 [`increasing`](Proof/R5IblpStations.lean#L52-L56)。[`first_cut`](Proof/R5NewClockComplete.lean#L31-L36) 还给出原树在 <i>i</i> 处没有起点，整棵树的序型不超过 <i>R</i>(<i>Q</i>&#91;<i>i</i> + 2&#93;)。这里的最小性针对反驳搜索的下标。
+
+### 从 0302 读取两个后继
+
+将 [`strict_upper`](Proof/R5NewClockComplete.lean#L25) 的第二项代入 [`joint_inside`](Proof/R5NewLocated.lean#L169-L181)，即可证明从 <i>Q</i> 出发的两条最短地址存在。两张终图的秩分别为 <i>B</i> + 1 与 σ + 1，都严格小于 <i>R</i>(<i>Q</i>)。它们各取一次下标 0，所得图的秩分别为 <i>B</i> 与 σ。两串相同当且仅当 <i>B</i> = σ。
+
+```lean
+import R5NewLocated
+import R5NewClockComplete
+
+#check R5NewLocated.joint_inside.mp R5NewClock.strict_upper.2
+```
+
+结合 [`corridor`](Proof/R5NewLocated.lean#L193-L197)，从 <i>Q</i> 可达 <i>Y</i>，从 <i>Y</i> 取下标 0 得到 <i>X</i>，从 <i>X</i> 还可达 <i>L</i>。
+
+## 一般呈示的站数条件
 
 **从备用站数出发。** 在上游 [`Position 0`](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/Station/Position.lean#L47-L54) 中取备用站数 `w.n` 至少为 <i>d</i> 的位置，以 <i>G</i><sub><i>d</i></sub> 表示其中[秩最小的图](Proof/R5IblpStations.lean#L25-L44)。站数是位置的参数，与证明长度分开计量。[`bounded`](Proof/R5IblpStations.lean#L57-L67) 给出 <i>R</i>(<i>G</i><sub><i>d</i></sub>) ≤ <i>R</i>(expand(<i>Q</i>,<i>d</i>)) &lt; <i>R</i>(<i>Q</i>)。零号展开为 0301，正数 <i>d</i> 对应原版下标 <i>d</i> + 1。
 

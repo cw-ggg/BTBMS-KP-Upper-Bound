@@ -77,19 +77,47 @@ theorem section_unique {P : Obj D → Prop} (p : sectionOf A P y) (q : sectionOf
   exact (p.2 x (q.1 x k)).mpr ((q.2 x (q.1 x k)).mp k)
 
 variable {T : Obj D → Obj D → Obj D → Prop}
+/-- 双极性的一级定义允许把真、假分别用存在核验包表示。 -/
+def DeltaRow (W : Scope D) (T : Obj D → Obj D → Obj D → Prop) :=
+  ∀ ⦃X : Type⦄ ⦃τ : Input D X⦄ ⦃f g h⦄, Mark W τ f → Mark W τ g → Mark W τ h →
+    ∀ b, Grade W b 1 τ (fun w => T (f w) (g w) (h w))
+
+theorem local_delta (d : LocalRow W T) : DeltaRow W T :=
+  fun _ _ _ _ _ u v w b => (d u v w).grade b 1
+
+theorem iff_grade {P Q : X → Prop} (s : Schemas W 1) (p : Plain W τ P)
+    (q : ∀ b, Grade W b 1 τ Q) : Grade W false 1 τ (fun x => P x ↔ Q x) := by
+  have r := s.rules 1 le_rfl
+  exact (r.either (r.both (p.grade _ _) (q false))
+    (r.both (p.neg.grade _ _) (q true).neg)).congr fun _ _ => by tauto
+
+theorem section_grade (s : Schemas W 1) (d : DeltaRow W T)
+    (u : Mark W τ f) (v : Mark W τ g) (w : Mark W τ h) :
+    Grade W false 1 τ (fun x => sectionOf A (T (f x) (g x)) (h x)) := by
+  have r := s.rules 1 le_rfl
+  refine r.both ((Frame.sub_plain w (Mark.const A.power.1)).grade _ _) ?_
+  refine r.forallPart false (Mark.const A.power.1) ?_
+  intro Y υ π m x l
+  exact iff_grade s (Plain.mem l (m.pull w)) (d (m.pull u) (m.pull v) l)
+
+theorem section_delta (s : Schemas W 1) (d : DeltaRow W T)
+    (u : W.has a) (v : W.has i) : ∃ y, W.has y ∧ sectionOf A (T a i) y := by
+  have p := d (Mark.const u) (Mark.const v) (Mark.id W) false
+  obtain ⟨y,w,e⟩ := (s.rules 1 le_rfl).sep p A.power.1
+  exact ⟨y,w,fun _ m => ((e _).mp m).1,fun _ m => (e _).trans (and_iff_right m)⟩
 
 def step (T : Obj D → Obj D → Obj D → Prop) (a i y : Obj D) :=
   ∃ b, W.has b ∧ sectionOf A (past A B I E a i) b ∧ sectionOf A (T b i) y
 
-theorem equations (d : LocalRow W T) (c : RealClock.Clock B I E) :
+theorem equations (s : Schemas W 1) (d : DeltaRow W T) (c : RealClock.Clock B I E) :
     Equations W I.val (relation A B E) (step A B I E T) := by
   refine ⟨I.property.1,relation_plain A B E,well A B c,?_,?_,?_,?_⟩
   · intro X τ f g h u v w
     refine (Rules.base W).unbound (R:=fun x b =>
       sectionOf A (past A B I E (f x) (g x)) b ∧ sectionOf A (T b (g x)) (h x)) ?_
     have l := Mark.snd W τ
-    exact ((section_plain A (past_plain A B I E) u.fst v.fst l).and
-      (section_plain A d l v.fst w.fst)).grade _ _
+    exact (s.rules 1 le_rfl).both ((section_plain A (past_plain A B I E) u.fst v.fst l).grade _ _)
+      (section_grade A s d l v.fst w.fst)
   · intro a b i y _ _ _ _ l
     unfold step
     rw [past_align A B I E l]
@@ -99,7 +127,7 @@ theorem equations (d : LocalRow W T) (c : RealClock.Clock B I E) :
   intro a i u _ m _
   have v := Scope.down I.property.1 m
   obtain ⟨b,w,l⟩ := section_exists A (past_plain A B I E) u v
-  obtain ⟨y,k,t⟩ := section_exists A d w v
+  obtain ⟨y,k,t⟩ := section_delta A s d w v
   exact ⟨y,k,b,w,l,t⟩
 
 end R5NewClock

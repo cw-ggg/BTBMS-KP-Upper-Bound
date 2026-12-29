@@ -28,12 +28,12 @@ theorem restriction (t : ∀ z : A.view.R, A.view.upper z F ↔ writes A B (bit 
   exact ⟨_,j.property,_,x.property,(paired_iff A B j x z).mpr e,k,
     (relation_iff A B E j i).mpr r,v⟩
 
-/-- 对任意局部有界三元行规则，严格过去以同一实数配对编码。 -/
-theorem solve {T : Obj D → Obj D → Obj D → Prop} (d : LocalRow W T)
+/-- 对任意双极性一级三元行规则，严格过去以同一实数配对编码。 -/
+theorem solve_delta {T : Obj D → Obj D → Obj D → Prop} (d : DeltaRow W T)
     (s : Schemas W 1) (c : RealClock.Clock B I E) :
     ∃ F : A.view.F, ∀ i, A.view.upper i I → ∃ G, RealClock.Restricts B I E F i G ∧
       ∀ x, B.edge F i x ↔ T G.val i.val x.val := by
-  have e := equations A B I E d c
+  have e := equations A B I E s d c
   obtain ⟨a,u,h,r⟩ := e.solve s
   obtain ⟨F,t⟩ := encode A B (R:=bit a) (fun _ _ _ _ x y => bit_plain (Mark.const u) x y)
   refine ⟨F,?_⟩
@@ -48,6 +48,11 @@ theorem solve {T : Obj D → Obj D → Obj D → Prop} (d : LocalRow W T)
   · rintro ⟨z,_,p,w⟩
     exact (e.agree u u h h p k) ▸ w
   exact fun w => ⟨y,k.bounds.2,k,w⟩
+
+theorem solve {T : Obj D → Obj D → Obj D → Prop} (d : LocalRow W T)
+    (s : Schemas W 1) (c : RealClock.Clock B I E) :
+    ∃ F : A.view.F, ∀ i, A.view.upper i I → ∃ G, RealClock.Restricts B I E F i G ∧
+      ∀ x, B.edge F i x ↔ T G.val i.val x.val := solve_delta A B (local_delta d) s c
 
 def formula (p : Low) (ρ : Env A.view) (b i x : Obj D) :=
   A.value ((((A.code ρ).top b).bind .real i).bind .real x) p

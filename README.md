@@ -1,6 +1,25 @@
 # 普通 BTBMS 的良序性与严格上界
 
-[主定理 `R5TRExtraComplete.upper`](Proof/R5TRExtraComplete.lean#L54) 在 Lean 中同时给出普通 BTBMS 全部标准有限式的良序证明和序型 <i>B</i> 的严格上界
+普通 BTBMS 的全部标准有限式按语法序构成良序。记它的序型为 <i>B</i>。本仓库用 Lean 4 证明了两个严格上界，分别用集合论的可证良序范数和原版 iBLP 的具体地址表示。
+
+## 原版 iBLP 中的位置
+
+记 <i>R</i>(<i>X</i>) 为原版 iBLP 中严格小于图 <i>X</i> 的标准图所成的序型。[`ordinary_strict`](Proof/R5NewClockComplete.lean#L27-L28) 证明普通 BTBMS 的全序型严格小于 <i>R</i>(0302)。结合两个有明确地址的下界图，得到
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="equations/readme-03-dark.svg">
+    <img alt="R(030111) &lt; R(L) &lt; R(N) &lt; B ≤ σ &lt; R(0302)." src="equations/readme-03-light.svg">
+  </picture>
+</p>
+
+这里的 σ 是[三类理论 <i>S</i>](Proof/R5AdmissibleDomainTheory.lean#L12-L24) 的可证良序范数。[`strict_upper`](Proof/R5NewClockComplete.lean#L25) 证明 <i>B</i> ≤ σ &lt; <i>R</i>(0302)。关键在于把所有证明头放在同一棵树里，通过一次有限反驳为整棵树的序型取得统一的界。由此得到 `0302` 的一个[真子项](Proof/R5NewClockComplete.lean#L31-L36)，其秩已经足以容纳整棵树的序型。
+
+[下界图 <i>L</i> 的地址](PLACEMENT.md#严格下界的地址)和[更高的图 <i>N</i>](PLACEMENT.md#再往上的两张图)给出两处具体参照。[`optimum`](Proof/R5NewLocated.lean#L73) 证明秩为 <i>B</i> 和 <i>B</i> + 1 的两张图都有从 `Limit` 出发的全局最短地址。[定位导读](PLACEMENT.md) 展开了上下界的证明，并说明如何从唯一的无限证书读取地址。
+
+## 集合论上界
+
+[`R5TRExtraComplete.upper`](Proof/R5TRExtraComplete.lean#L54) 同时给出普通 BTBMS 的良序证明和严格上界
 
 <p align="center">
   <picture>
@@ -17,11 +36,11 @@
 
 **可容许层的刻画。** [补充证明](EQUIVALENCE.md) 给出 Ω(ω<sub>1</sub>) = ω<sub>1</sub>，因此 Ω(ω<sub>1</sub> + 1) 是严格高于 ω<sub>1</sub> 的第一个可容许序数。记 <i>D</i><sub>1</sub> 为 <i>K</i> 加上“存在一个高于 ω<sub>1</sub> 的可容许序数”。Lean 已证明 <i>U</i> ⇒ <i>D</i><sub>1</sub>。补充稿给出反向的纸面证明，得到 ∣<i>D</i><sub>1</sub>∣<sub>WO</sub> = ∣<i>U</i>∣<sub>WO</sub>。
 
-## 证明概要
+## 集合论上界中的严格号
 
-**终止。** 对每个种子截出的闭初段，证明先构造带有有限核验的域程序。假如该呈示的归纳在模型里失败，就能在同一个模型内得到一条逐步执行原展开程序的无限轨迹。沿这条轨迹登记实际出现的列，逐级检验可用于递归的顺序。到末级时，从实际选出的下降列发出一次请求。这次请求对应的首行必须有下降列，而逐步传递却会把下降列带到已经没有可读槽的空行。这就排除了反例。各闭初段覆盖全域。
+对每个种子生成的闭初段，先构造可以逐步核验的程序。如果归纳在模型中失败，就可以在模型中构造一条沿原展开程序运行的无限轨迹。[终止证明](Proof/R5TRExtraComplete.lean#L18) 把轨迹上的下降列逐行传递，直到进入没有可读槽的空行，得到矛盾。各个初段合起来覆盖全域。
 
-**严格号。** 逐段取上确界给出 <i>B</i> ≤ ∣<i>S</i>∣<sub>WO</sub>，其中 <i>S</i> 是证明各段良序的三类理论。再把 <i>S</i> 的每份可证呈示和相应证明编码成证明头，放到一棵树的同一个空根之下。整棵树的 Kleene–Brouwer 序保留空根作最大元。证明还在 <i>U</i> 中核实这份树序良序。若根前的序型为 <i>r</i>，则
+取这些初段的序型上确界，得到 <i>B</i> ≤ ∣<i>S</i>∣<sub>WO</sub>。再将 <i>S</i> 中每份可证的良序呈示及其证明编码为一个证明头。所有证明头共用一个空根。在整棵树的 Kleene–Brouwer 序中，空根是最大元，其前面的初段已经容纳全部呈示。若这个初段的序型为 <i>r</i>，整棵树的序型就是 <i>r</i> + 1。理论 <i>U</i> 能证明该序为良序，所以
 
 <p align="center">
   <picture>
@@ -30,36 +49,13 @@
   </picture>
 </p>
 
-## 普通 BTBMS 在原版 iBLP 中的位置
+## Lean 入口
 
-[下界定理 `R5TriLower.final`](Proof/R5TriLowerLimit.lean#L94) 和[上界定理 `R5NewClock.bound`](Proof/R5NewClock.lean#L40) 对同一个 <i>B</i> 无条件证明
+- [`upper`](Proof/R5TRExtraComplete.lean#L54) 一并给出良序见证和严格界，右端采用 `KNamed` 加上 `Sentence.existsGraph`。
+- [`globalWO`](Proof/R5TRExtraComplete.lean#L32) 可直接使用的普通全域良序证明。
+- [`upper_checked`](Proof/R5TRExtraComplete.lean#L35) 在指定的良序证明 `globalWO` 下给出可直接使用的严格上界。
+- [`checked_chain`](Proof/R5TRExtraComplete.lean#L41) 保留根的位置、整序型和两个集合论理论对同一呈示的证明。
+- [`perSeed`](Proof/R5TRExtraComplete.lean#L30) 每个外部自然数各有一份初段程序及 <i>S</i> 中的证明。
+- [`stopsAll`](Proof/R5TRExtraComplete.lean#L18) 对 <i>m</i> ≥ 2 排除满足指定条件的模型内原生轨迹。
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="equations/readme-03-dark.svg">
-    <img alt="R(030111) &lt; diagonalRank(R(030111)) &lt; R(L) &lt; R(N) &lt; B ≤ R(0302)." src="equations/readme-03-light.svg">
-  </picture>
-</p>
-
-<i>R</i>(<i>X</i>) 是原版 iBLP 标准图 <i>X</i> 的严格初段序型。<i>L</i> 有[从 0302 出发的明确下标串](PLACEMENT.md#严格下界的地址)，其秩还满足 <i>R</i>(<i>L</i>) &lt; <i>R</i>(03011)。[更高的图 <i>N</i> ](Proof/R5NewPositionGraph.lean#L111) 也有明确地址。<i>R</i>(<i>N</i>) &lt; <i>R</i>(03011)。
-
-[定位与证书](PLACEMENT.md) 说明怎样用[唯一的无限证书](Proof/R5TriDepthCheck.lean#L171)判断从 030 可达的图 <i>X</i> 是否满足 <i>B</i> &lt; <i>R</i>(<i>X</i>)。[`R5NewLocated.optimum`](Proof/R5NewLocated.lean#L73) 无条件给出秩为 <i>B</i> 和 <i>B</i> + 1 的两图的全局最短地址性质。[无条件的 22 步最短地址](Proof/R5TriDepthShortest.lean#L158) 到达的是 0302 的后继图。
-
-## 在 Lean 中阅读
-
-阅读 KP 严格上界只需导入 `R5TRExtraComplete`。下列声明都在同名命名空间内，无需另给数学前提。
-
-| 入口 | 结论 |
-| --- | --- |
-| [`upper`](Proof/R5TRExtraComplete.lean#L54) | 一并给出良序见证和严格界，右端采用 `KNamed` 加上 `Sentence.existsGraph` |
-| [`globalWO`](Proof/R5TRExtraComplete.lean#L32) | 可直接使用的普通全域良序证明 |
-| [`upper_checked`](Proof/R5TRExtraComplete.lean#L35) | 固定 `globalWO` 后的比较 `R5AdmissibleDomain.B globalWO < Bare.pto R5UpperEnumeration.UNamed` |
-| [`checked_chain`](Proof/R5TRExtraComplete.lean#L41) | 保留根的位置、整序型和两个集合论理论对同一呈示的证明 |
-| [`perSeed`](Proof/R5TRExtraComplete.lean#L30) | 每个外部自然数各有一份初段程序及 <i>S</i> 中的证明 |
-| [`stopsAll`](Proof/R5TRExtraComplete.lean#L18) | 对 <i>m</i> ≥ 2 排除满足指定条件的模型内原生轨迹 |
-
-[证明导读](PROOF.md) 解释种子 0,1、模型中的程序、末级矛盾及右端理论。[构建说明](BUILD.md) 和[来源清单](SOURCES.md) 供复验时查阅。
-
-原版 iBLP 的主要入口包括 [`R5TriLowerLimit`](Proof/R5TriLowerLimit.lean)、[`R5TriDepthShortest`](Proof/R5TriDepthShortest.lean)、[`R5TriUpper`](Proof/R5TriUpper.lean) 和 [`R5NewClock`](Proof/R5NewClock.lean)。[定位导读](PLACEMENT.md) 列出各定理的前提和上游来源。
-
-原版 iBLP 下界只比较具体图的秩与 <i>B</i>。确定 <i>B</i> 的精确值和证明 KP 下界 ∣<i>K</i>∣<sub>WO</sub> &lt; <i>B</i> 都需要另外的论证。
+[证明导读](PROOF.md) · [原版 iBLP 定位](PLACEMENT.md) · [理论等价性](EQUIVALENCE.md) · [构建说明](BUILD.md) · [来源清单](SOURCES.md)
