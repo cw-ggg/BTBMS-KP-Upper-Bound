@@ -1,6 +1,6 @@
 # 证明源码与上游构建
 
-[KP 严格上界](Proof/R5TRExtraComplete.lean)沿用原来的 916 个模块。原版 iBLP 定位的九个入口为[下界图](Proof/R5TriLowerLimit.lean)、[嵌套图](Proof/R5NewPositionGraph.lean)、[证书与最短地址](Proof/R5TriDepthShortest.lean)、[最短性](Proof/R5NewLocated.lean)、[站位条件](Proof/R5TriUpper.lean)、[逐程序比较](Proof/R5NewClock.lean)、[全域严格上界](Proof/R5NewClockComplete.lean)、[有限后继的最短地址](Proof/R5AddressFinite.lean)与[封闭性及七行候选表](Proof/R5BandGraph.lean)。从这十个入口沿直接导入递归取得 1971 个本地模块，含 1711 个 `R5` 模块和 260 个桥接模块。目录 `Proof/` 是源码根，模块名不带 `Proof.` 前缀。[PROOF.sha256](PROOF.sha256) 逐文件记录原始字节的 SHA-256。
+[KP 严格上界](Proof/R5TRExtraComplete.lean)沿用原来的 916 个模块。原版 iBLP 定位的十个入口为[下界图](Proof/R5TriLowerLimit.lean)、[嵌套图](Proof/R5NewPositionGraph.lean)、[证书与最短地址](Proof/R5TriDepthShortest.lean)、[最短性](Proof/R5NewLocated.lean)、[站位条件](Proof/R5TriUpper.lean)、[逐程序比较](Proof/R5NewClock.lean)、[全域严格上界](Proof/R5NewClockComplete.lean)、[有限后继的最短地址](Proof/R5AddressFinite.lean)、[封闭性及七行候选表](Proof/R5BandGraph.lean)与[共同不动点、深度判据及极限图比较](Proof/R5BandUniform.lean)。从这十一个入口沿直接导入递归取得 2109 个本地模块，含 1849 个 `R5` 模块和 260 个桥接模块。目录 `Proof/` 是源码根，模块名不带 `Proof.` 前缀。[PROOF.sha256](PROOF.sha256) 逐文件记录原始字节的 SHA-256。
 
 ## 定义与论证出处
 

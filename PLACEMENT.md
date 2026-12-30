@@ -131,6 +131,42 @@
 
 关键是[严格排除区间](Proof/R5PosDeepGraph.lean#L30-L32)。若 Y 非空且 `peak Y` 从 `030` 可达，则 <i>R</i>(Y) &lt; <i>B</i> 当且仅当 <i>R</i>(`peak Y`) &lt; <i>B</i>。因此 <i>B</i> 不落在左开右闭的 (<i>R</i>(Y), L(<i>R</i>(Y))] 内。这排除了 U 和 P 之上的两处边界。另见[终图和正下标转折点的限制](Proof/R5PosDeepGraph.lean#L124-L135)。
 
+## 用普通式的深度比较 03011
+
+记 p<sub>n</sub> 为普通种子 `BTBMS.seed (n+1)` 的秩。在普通标准式 x 的编码中删去首列，从 k = 1 开始检查余式首列的首项。指针为 k 时，进入该项的嵌套式，令 k 增加 1 并继续。遇到空列、空式或不匹配的指针时停止。记成功进入的次数为 d(x)。[深度定理](Proof/R5PosUniformDecode.lean#L115-L125)给出
+
+**ρ(x) &lt; p<sub>n</sub> 当且仅当 d(x) ≤ n。**
+
+由[逐式构造](Proof/R5PosUniformTranslate.lean)，每个普通标准式 x 对应一张实际可达的图 I(x)，秩恰为 ρ(x)。这一步借助下文的超限删除表选择有限轨迹，尚无从 x 计算这条轨迹的算法。可达图 X 的秩小于 <i>B</i> 当且仅当它是唯一一个普通标准式的像。
+
+用 Q(X) 表示以下有界性条件。在所有 I(x) 的图键不超过 X 的图键的普通标准式 x 中，d(x) 有一个统一的自然数上界。令 U = `03011`，U<sub>n</sub> 为 U 的下标 n + 2 子图。由[截段判据](Proof/R5PosUniformTranslate.lean#L91)和[三种次序的等价条件](Proof/R5PosUniformTotal.lean)，有
+
+| 次序 | 充要条件 |
+| --- | --- |
+| <i>B</i> &lt; <i>R</i>(U) | 至少一个 U<sub>n</sub> 不满足 Q |
+| <i>R</i>(U) &lt; <i>B</i> | U 满足 Q |
+| <i>R</i>(U) = <i>B</i> | U 不满足 Q，但每个 U<sub>n</sub> 都满足 Q |
+
+最后一行允许不同子图有不同的上界。判据仍需确定哪一项成立。
+
+## 共同不动点的统一界
+
+对首值为正的正规函数 F，令 V<sup>F</sup><sub>0</sub> = F。在正层 t，从零开始枚举所有较低层函数的共同不动点，得到 V<sup>F</sup><sub>t</sub>。从 ω 的幂函数起步给出通常的 φ 层级。[对角定理](Proof/R5PosDiagTotal.lean#L57-L82)给出 φ<sub>t</sub>(a) &lt; <i>B</i> 和 φ<sub>t</sub>(<i>B</i>) = <i>B</i>，其中 t、a 均小于 <i>B</i>。此外 φ<sub><i>B</i></sub>(0) = <i>B</i>。
+
+令 Γ 从零开始枚举 t ↦ φ<sub>t</sub>(0) 的不动点。[递归定义](Proof/R5PosClosureIndex.lean)取 H<sub>0</sub> = Γ，D<sub>i</sub>(t) = V<sup>Hᵢ</sup><sub>t</sub>(0)。在每个正层 j，H<sub>j</sub> 枚举所有 i &lt; j 的 D<sub>i</sub> 的共同不动点。这里的函数 H<sub>j</sub> 与前文二十一行图 <i>H</i> 各用不同记号。
+
+[统一有界性定理](Proof/R5PosClosureTotal.lean#L38)精确说明了何时可以在 <i>B</i> 内完成枚举。取非空小指标集 I，给每个 i ∈ I 指定下标 f(i)。全体 D<sub>f(i)</sub> 的第 a 个共同不动点小于 <i>B</i>，当且仅当 a &lt; <i>B</i>，并且存在一个 d &lt; <i>B</i> 使所有 f(i) &lt; d。若这些下标在 <i>B</i> 内共尾，[第零个共同不动点](Proof/R5PosClosureFamily.lean)恰好就是 <i>B</i>。
+
+还可以在[相邻种子之间](Proof/R5PosUniformLater.lean#L33-L51)取得同一个严格界。从上述层级开始，把每个层级的各层首值组成函数，再以这个函数的不动点枚举作为下个层级的起点。反复进行得到第一族首值函数。以第一族的共同不动点枚举重新起步，按同一规则得到第二族。两族的[递归](Proof/R5PosUniformScale.lean)及[对应定义](Proof/R5PosUniformJoint.lean)均用自然数次迭代。
+
+每对 p<sub>n+2</sub> 和 p<sub>n+3</sub> 之间都有一个十三列普通标准式。它的秩同时固定这两族的全部函数，还固定第一族共同不动点的枚举函数。设 L₂(a) 为第二族严格超过 a 的最小共同不动点。只要 a ≤ p<sub>n+2</sub>，就有 L₂(a) &lt; p<sub>n+3</sub>。因此 a &lt; <i>B</i> 时，L₂(a) 仍小于 <i>B</i>。
+
+## 共同不动点的生成串
+
+从十九行图 <i>N</i> 出发，[`lastWord`](Proof/R5PosUniformLast.lean#L43-L66) 给出秩为 L₂(<i>R</i>(<i>N</i>)) 的图。生成串由 `ForkGraph.digits 3` 接 `32`、二十一个 `0` 和 `112` 组成。在它之后再接单个下标 n + 2，得到一列严格递增的图，其秩的上确界恰为这张图的秩。
+
+[直接比较极限图](Proof/R5BandUniform.lean)得 L₂(<i>R</i>(<i>N</i>)) &lt; <i>R</i>(<i>H</i>)，所以前文的二十一行图 <i>H</i> 同时严格控制整列和它的上确界。[第 34、16 格的前缀约束](Proof/R5PosUniformEdge.lean#L77)也随之收紧。对 Y = `03011` 或 `0301`，[可达性与秩公式](Proof/R5PosUniformEdge.lean#L36)给出从 Y 到 L₂(<i>R</i>(Y)) 的实际扩展。若 <i>R</i>(Y) &lt; <i>B</i>，则这整个扩展的秩仍严格低于 <i>B</i>。
+
 ## 唯一的无限证书
 
 [三类理论 <i>S</i> ](Proof/R5AdmissibleDomainTheory.lean#L12-L24) 在 `RealClock.R` 上另要求模型中有一个覆盖全体实数的良序。记 σ = ∣<i>S</i>∣<sub>WO</sub>。[`source`](Proof/R5TriUpper.lean#L21-L25) 给出 <i>B</i> ≤ σ，也写明递归模式 `Scheme` 和全域良序 `HasW` 必须在同一模型、同一 `Ground` 上成立。[主证明](PROOF.md)中的受检 Kleene–Brouwer 序保留空根，其[根秩恰为 σ ](Proof/R5KTruthUpperRoot.lean#L88)，[整序型恰为 σ + 1 ](Proof/R5KTruthUpperRoot.lean#L98)。
