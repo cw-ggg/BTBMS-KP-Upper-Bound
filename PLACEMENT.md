@@ -73,6 +73,64 @@
   </picture>
 </p>
 
+## 加法与右乘封闭给出的下界
+
+设 α、β 都严格小于普通 BTBMS 全序型 <i>B</i>。则 α + β、α · ω 和 α · ω<sup>ω</sup> 也都严格小于 <i>B</i>。三个结论分别见 [`principal`](Proof/R5PosPrincipal.lean#L85)、[`times_omega`](Proof/R5PosOmega.lean#L131) 和 [`times_omega_pow_omega`](Proof/R5PosTower.lean#L272)。
+
+**固定一个普通上界。** 从[种子的两个独立副本](Proof/R5PosDouble.lean)出发，把右侧副本的每个非空展开步骤[平移到前缀之后](Proof/R5PosLift.lean)。由此得到严格初段的[保序嵌入](Proof/R5PosPrincipal.lean)和加法估计。再取非零种子 s，记 T(s) 为在末尾增加父号 1 的单裸头列所得的式子。这个父号从 1 开始编号。令 H 为在 T(s) 后增加父号 3 的单裸头列所得的式子。它是标准式，且其第 m 个子项是从 s 连续做 m + 1 次 T 所得的式子。
+
+[每两次 T 的估计](Proof/R5PosTower.lean)给出 ρ(s) · ω<sup>k</sup> ≤ ρ(T<sup>2k</sup>(s))。这些有限项都低于 H。取上确界得 ρ(s) · ω<sup>ω</sup> ≤ ρ(H)，再由 H 的标准性得到 ρ(H) &lt; <i>B</i>。最后用种子共尾性把结论推广到所有 α &lt; <i>B</i>。
+
+**两张更高的可达图。** 在十九行图 <i>N</i> 之后先添一行 (1,20)/1，记为 <i>N</i><sub>ω</sub>。再添 (20,21)/1，记为 <i>N</i><sub>ω<sup>ω</sup></sub>。两个下标均表示秩的右乘因子。
+
+| 图 | 从 <i>N</i> 的地址删去最后一步后，依次追加 | 秩 |
+| --- | --- | --- |
+| [第一张](Proof/R5PosGraph.lean#L19-L28) | `20000`，八个 `1` | <i>R</i>(<i>N</i>) · ω |
+| [第二张](Proof/R5PosTowerGraph.lean#L16-L27) | `20000`，七个 `1`，`2`，十七个 `0`，`1` | <i>R</i>(<i>N</i>) · ω<sup>ω</sup> |
+
+两图的秩[依次严格增加](Proof/R5PosTowerGraph.lean#L55-L58)，并且都严格小于 <i>B</i> 和 <i>R</i>(03011)。前一个严格界用到了普通全域的封闭性，后一个严格界来自原版图的比较。
+
+## ε 数与极限封闭
+
+当 α、β &lt; <i>B</i> 时，[α · ω<sup>β</sup> &lt; <i>B</i>](Proof/R5PosDeepEpsilon.lean#L61)。由此证明 [ω<sup><i>B</i></sup> = <i>B</i>](Proof/R5PosDeepEpsilon.lean#L79)。令 E(α) 为严格大于 α 的首个 ε 数，L(α) 为从 α 开始反复用 E 所得序列的上确界。对任意 α &lt; <i>B</i>，都有
+
+- [E(α) &lt; <i>B</i>](Proof/R5PosDeepNext.lean#L49)。
+- [L(α) &lt; <i>B</i>](Proof/R5PosDeepLimit.lean#L122)。
+
+第二个严格号来自[同一标准式对全部有限次迭代的控制](Proof/R5PosDeepLimit.lean)。该标准式本身的秩严格低于 <i>B</i>，故取上确界后仍有余量。
+
+在 <i>N</i> 之后添加 (0,1,20)/1 得到 <i>N</i><sub>E</sub>，再添加 (20,21)/1 得到 <i>N</i><sub>L</sub>。这两张图的秩依次恰为 E(<i>R</i>(<i>N</i>)) 和 L(<i>R</i>(<i>N</i>))。它们都高于前述的右乘扩展，且严格低于 <i>B</i> 和 <i>R</i>(03011)。见[两条地址](Proof/R5PosDeepGraph.lean#L18-L22)和[秩比较](Proof/R5PosDeepGraph.lean#L34-L42)。图秩公式分别用到了 zball-bz 的 [`after_eq`](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/dependencies/IBLPShift/Epsilon.lean#L70) 与 [`peak_type`](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/dependencies/IBLPShift/Tower.lean#L115)。
+## 重复连接第七点
+
+把 <i>N</i><sub>L</sub> 的末两行换成 (7,20)/1、(20,21)/1，得到二十一行图 <i>H</i>。下表三行都从 <i>N</i> 的地址删去最后一步，再接上所列下标。0 和 1 的重复次数分别写明。
+
+| 图 | 追加下标 | 证明 |
+| --- | --- | --- |
+| <i>N</i><sub>E</sub> | `20000`，七个 `1` | [地址](Proof/R5PosDeepGraph.lean#L18-L22) |
+| <i>N</i><sub>L</sub> | `20000`，六个 `1`，`2`，十一个 `0`，`1` | [地址](Proof/R5PosDeepGraph.lean#L18-L22) |
+| <i>H</i> | `20000`，五个 `1`，`2`，十七个 `0`，`1` | [地址](Proof/R5BandLimit.lean#L14-L24) |
+
+<i>H</i> 的第 <i>i</i> + 2 个子图在 <i>N</i> 后面连续增加 <i>i</i> + 2 行。每行都从第七点连向新点。这个计算由 zball-bz 的[重复连接公式](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/dependencies/TR/Latch.lean#L104-L110)及本仓的[逐层恒等式](Proof/R5BandLimit.lean#L26-L42)给出。这里和前表都从下标 0 开始计。
+
+每增加一层，先在较低层留出严格余量，再对所有有限复制次数取统一界。[逐层归纳](Proof/R5BandSeries.lean#L73-L99)得到每张有限图的秩严格小于 Θ。[极限处](Proof/R5BandLimit.lean#L44)得到 <i>R</i>(<i>H</i>) ≤ Θ。再用上文的 Θ &lt; <i>A</i> &lt; <i>B</i> 和原版图上的直接比较，得到[两个严格界](Proof/R5BandGraph.lean#L15-L23)。
+
+- <i>R</i>(<i>N</i><sub>L</sub>) &lt; <i>R</i>(<i>H</i>) ≤ Θ &lt; <i>B</i>。
+- <i>R</i>(<i>H</i>) &lt; <i>R</i>(03011)。
+
+## 等秩图的前七行
+
+令 U = `03011`，P = `0301`，X 为从 `030` 可达且秩恰为 <i>B</i> 的图。把 U 的下标 2 子图截到七行，再连续 i 次取下标 1，记结果为 [D<sub>i</sub>](Proof/R5PosWindow.lean#L15)。使用[七行图表中的 `cut`](Proof/OrdinalBridge/Cuts.lean)，[`seven`](Proof/R5PosDeepGraph.lean#L100-L109) 给出至多 45 个候选。
+
+| <i>B</i> 的位置 | X 的前七行，行数不足时取整图 |
+| --- | --- |
+| <i>B</i> &lt; <i>R</i>(U) | D<sub>0</sub> 至 D<sub>11</sub> |
+| <i>B</i> = <i>R</i>(U) | 整图就是 U |
+| <i>R</i>(U) &lt; <i>B</i> | `cut i`，1 ≤ i ≤ 34，i ≠ 17, 18 |
+
+第一种情形中，取 i = 11 时 X 还保留 <i>N</i> 的前八行。第三种情形中，取 i = 34、16 时分别令 Y = U、P。X 必须以 `closedTop Y` 开头，或以 `peak Y` 开头且严格更长。这两种扩展先共同添加一行 (0,1,7)/1，再分别添加 (0,1,7,8)/2 或 (7,8)/1。见[上侧分类](Proof/R5PosDeepGraph.lean#L73-L99)及原版的 [`closedTop`](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/dependencies/IBLPShift/Peak.lean#L10) 和 [`peak`](https://github.com/zball-bz/IBLP-PTO-Lean/blob/22a16f5008816ea8c52de9e37b3748202c3b0102/lean/dependencies/IBLPShift/Tower.lean#L16) 定义。
+
+关键是[严格排除区间](Proof/R5PosDeepGraph.lean#L30-L32)。若 Y 非空且 `peak Y` 从 `030` 可达，则 <i>R</i>(Y) &lt; <i>B</i> 当且仅当 <i>R</i>(`peak Y`) &lt; <i>B</i>。因此 <i>B</i> 不落在左开右闭的 (<i>R</i>(Y), L(<i>R</i>(Y))] 内。这排除了 U 和 P 之上的两处边界。另见[终图和正下标转折点的限制](Proof/R5PosDeepGraph.lean#L124-L135)。
+
 ## 唯一的无限证书
 
 [三类理论 <i>S</i> ](Proof/R5AdmissibleDomainTheory.lean#L12-L24) 在 `RealClock.R` 上另要求模型中有一个覆盖全体实数的良序。记 σ = ∣<i>S</i>∣<sub>WO</sub>。[`source`](Proof/R5TriUpper.lean#L21-L25) 给出 <i>B</i> ≤ σ，也写明递归模式 `Scheme` 和全域良序 `HasW` 必须在同一模型、同一 `Ground` 上成立。[主证明](PROOF.md)中的受检 Kleene–Brouwer 序保留空根，其[根秩恰为 σ ](Proof/R5KTruthUpperRoot.lean#L88)，[整序型恰为 σ + 1 ](Proof/R5KTruthUpperRoot.lean#L98)。

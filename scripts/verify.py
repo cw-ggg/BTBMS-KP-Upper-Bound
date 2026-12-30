@@ -19,7 +19,7 @@ OUT = BUILD / 'proof'
 CHECK = BUILD / 'verify'
 REPLAY = BUILD / 'repos/ptopin/Replay.lean'
 UPSTREAM = BUILD / "upstream"
-ENTRIES = ('R5TRExtraComplete', 'R5TriLowerLimit', 'R5TriUpper', 'R5TriDepthShortest', 'R5NewClock', 'R5NewLocated', 'R5NewPositionGraph', 'R5NewClockComplete', 'R5AddressFinite')
+ENTRIES = ('R5TRExtraComplete', 'R5TriLowerLimit', 'R5TriUpper', 'R5TriDepthShortest', 'R5NewClock', 'R5NewLocated', 'R5NewPositionGraph', 'R5NewClockComplete', 'R5AddressFinite', 'R5BandGraph')
 # Check the defining module as well as the theorem name. Two depth theorems
 # are imported by the entry module, not defined in it.
 ROOTS = {
@@ -71,6 +71,114 @@ ROOTS = {
     'R5Address.iteration': 'R5AddressFinite',
     'R5Address.series': 'R5AddressFinite',
     'R5Address.example_Q': 'R5AddressFinite',
+    'R5Pos.lower_parent': 'R5PosSpine',
+    'R5Pos.seed_control': 'R5PosDouble',
+    'R5Pos.block_return': 'R5PosDouble',
+    'R5Pos.seeds_twice': 'R5PosDouble',
+    'R5Pos.compare_sh': 'R5PosMove',
+    'R5Pos.loop_sh': 'R5PosMove',
+    'R5Pos.run_sh': 'R5PosLift',
+    'R5Pos.embedding': 'R5PosPrincipal',
+    'R5Pos.principal': 'R5PosPrincipal',
+    'R5Pos.control_children': 'R5PosOmega',
+    'R5Pos.lifted': 'R5PosOmega',
+    'R5Pos.control_bound': 'R5PosOmega',
+    'R5Pos.times_omega': 'R5PosOmega',
+    'R5Pos.Graph.address': 'R5PosGraph',
+    'R5Pos.Graph.mp': 'R5PosGraph',
+    'R5Pos.Graph.price': 'R5PosGraph',
+    'R5Pos.Graph.bounds': 'R5PosGraph',
+    'R5Pos.Graph.separation': 'R5PosGraph',
+    'R5Pos.Graph.gaps': 'R5PosGraph',
+    'R5Pos.Graph.table': 'R5PosGraph',
+    'R5Pos.Graph.high': 'R5PosGraph',
+    'R5Pos.Graph.live_step': 'R5PosRows',
+    'R5Pos.Graph.turns': 'R5PosAddress',
+    'R5Pos.Graph.stable_rows': 'R5PosAddress',
+    'R5Pos.Graph.prefix_filter': 'R5PosAddress',
+    'R5Pos.Tower.handle_std': 'R5PosTower',
+    'R5Pos.Tower.handle_read': 'R5PosTower',
+    'R5Pos.Tower.even_bound': 'R5PosTower',
+    'R5Pos.Tower.steps': 'R5PosTower',
+    'R5Pos.Tower.handle_bound': 'R5PosTower',
+    'R5Pos.Tower.times_omega_pow_omega': 'R5PosTower',
+    'R5Pos.TowerGraph.address': 'R5PosTowerGraph',
+    'R5Pos.TowerGraph.reached': 'R5PosTowerGraph',
+    'R5Pos.TowerGraph.price': 'R5PosTowerGraph',
+    'R5Pos.TowerGraph.bound': 'R5PosTowerGraph',
+    'R5Pos.TowerGraph.U_path': 'R5PosTowerGraph',
+    'R5Pos.TowerGraph.P_path': 'R5PosTowerGraph',
+    'R5Pos.TowerGraph.windows': 'R5PosTowerGraph',
+    'R5Pos.Window.below': 'R5PosWindow',
+    'R5Pos.Window.upper': 'R5PosWindow',
+    'R5Pos.Window.unified': 'R5PosWindow',
+    'R5Pos.Window.seven': 'R5PosWindow',
+    'R5Pos.Deep.strip_props': 'R5PosDeepBlock',
+    'R5Pos.Deep.loop_live': 'R5PosDeepBlock',
+    'R5Pos.Deep.loop_empty': 'R5PosDeepBlock',
+    'R5Pos.Deep.splice_ext': 'R5PosDeepStep',
+    'R5Pos.Deep.live_step': 'R5PosDeepStep',
+    'R5Pos.Deep.even_step': 'R5PosDeepStep',
+    'R5Pos.Deep.rep_read_any': 'R5PosDeepRep',
+    'R5Pos.Deep.mark_bound': 'R5PosDeepRep',
+    'R5Pos.Deep.limit_eq': 'R5PosDeepPower',
+    'R5Pos.Deep.succ_le': 'R5PosDeepPower',
+    'R5Pos.Deep.power': 'R5PosDeepPower',
+    'R5Pos.Deep.seed_image': 'R5PosDeepEpsilon',
+    'R5Pos.Deep.seed_bound': 'R5PosDeepEpsilon',
+    'R5Pos.Deep.mixed': 'R5PosDeepEpsilon',
+    'R5Pos.Deep.principal_mul': 'R5PosDeepEpsilon',
+    'R5Pos.Deep.omega_power': 'R5PosDeepEpsilon',
+    'R5Pos.Deep.epsilon': 'R5PosDeepEpsilon',
+    'R5Pos.Deep.seq_cols': 'R5PosDeepDouble',
+    'R5Pos.Deep.pair_read_any': 'R5PosDeepDouble',
+    'R5Pos.Deep.pair_bound': 'R5PosDeepNext',
+    'R5Pos.Deep.next': 'R5PosDeepNext',
+    'R5Pos.Deep.handlePair_std': 'R5PosDeepLimit',
+    'R5Pos.Deep.handlePair_read': 'R5PosDeepLimit',
+    'R5Pos.Deep.handlePair_bound': 'R5PosDeepLimit',
+    'R5Pos.Deep.next_limit': 'R5PosDeepLimit',
+    'R5Pos.DeepGraph.addresses': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.after_path': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.peak_path': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.gap': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.bounds': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.peakU': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.peakP': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.gaps': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.eight': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.upper': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.seven': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.barrier': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.terminal': 'R5PosDeepGraph',
+    'R5Pos.DeepGraph.turn': 'R5PosDeepGraph',
+    'R5Band.identity': 'R5BandShift',
+    'R5Band.initial': 'R5BandShift',
+    'R5Band.trunk_path': 'R5BandShift',
+    'R5Band.actual': 'R5BandShift',
+    'R5Band.reached': 'R5BandShift',
+    'R5Band.join': 'R5BandShift',
+    'R5Band.cofinal': 'R5BandShift',
+    'R5Band.inside': 'R5BandShift',
+    'R5Band.reserve': 'R5BandSeries',
+    'R5Band.basic': 'R5BandSeries',
+    'R5Band.slide_lift': 'R5BandSeries',
+    'R5Band.series_next': 'R5BandSeries',
+    'R5Band.stepped': 'R5BandSeries',
+    'R5Band.wrapped': 'R5BandSeries',
+    'R5Band.wrap_le': 'R5BandSeries',
+    'R5Band.upgrade': 'R5BandSeries',
+    'R5Band.stages_bound': 'R5BandSeries',
+    'R5Band.low': 'R5BandSeries',
+    'R5Band.floor_bound': 'R5BandSeries',
+    'R5Band.address': 'R5BandLimit',
+    'R5Band.high_path': 'R5BandLimit',
+    'R5Band.stage_eq': 'R5BandLimit',
+    'R5Band.child': 'R5BandLimit',
+    'R5Band.below': 'R5BandLimit',
+    'R5Band.above': 'R5BandGraph',
+    'R5Band.bound': 'R5BandGraph',
+    'R5Band.before': 'R5BandGraph',
 }
 STRICT = ["-j2", "-DElab.async=false", "-DwarningAsError=true"]
 
@@ -325,7 +433,7 @@ def audit(lean, env, modules):
             f'runtime {m} {n}' for m, n in EXPECTED):
         raise SystemExit(f'Unexpected runtime implementations, see {log}')
     for name in ROOTS:
-        axioms = 'propext, Quot.sound' if name in ('R5TriLower.by_Q', 'R5Address.example_Q') else 'propext, Classical.choice, Quot.sound'
+        axioms = 'propext, Quot.sound' if name in ('R5TriLower.by_Q', 'R5Address.example_Q', 'R5Pos.Graph.address', 'R5Pos.TowerGraph.address', 'R5Pos.Deep.loop_empty', 'R5Pos.Deep.seq_cols', 'R5Pos.DeepGraph.addresses', 'R5Band.identity', 'R5Band.initial', 'R5Band.trunk_path', 'R5Band.slide_lift', 'R5Band.series_next', 'R5Band.wrapped', 'R5Band.address', 'R5Band.stage_eq') else 'propext, Classical.choice, Quot.sound'
         expected = f"'{name}' depends on axioms: [{axioms}]"
         if lines.count(expected) != 1:
             raise SystemExit(f'Unexpected axioms for {name}, see {log}')
@@ -383,8 +491,8 @@ def main():
     if subprocess.check_output([lean, '--short-version'], text=True).strip() != '4.33.1' or lock['lean'] != '4.33.1':
         parser.error('Lean 4.33.1 required')
     files, manifest = sources()
-    if len(files) != 1946 or sum(n.startswith('R5') for n in files) != 1686:
-        parser.error('Expected 1686 R5 modules and 260 bridge modules')
+    if len(files) != 1971 or sum(n.startswith('R5') for n in files) != 1711:
+        parser.error('Expected 1711 R5 modules and 260 bridge modules')
     if len(lock['modules']) != 5021:
         parser.error('Expected 5021 upstream modules')
     env = environment(files, lock)
